@@ -1,5 +1,9 @@
 # Patch notes
 
+## v1.3.1 (Dec 11, 2026)
+- 🍽️ Dinner count is its own timed reminder: countdown at the top, then a pop-up and chime with the count at dinner time (4:30 by default)
+- Dinner time is adjustable in Settings → Reminders
+
 ## v1.3.0 (Dec 11, 2026)
 - 🍽️ Dinner count: everyone on site after 4:30, shown on the Today screen (tap for names and a count by grade)
 - The 4:30 reminder pop-up shows the dinner count

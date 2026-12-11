@@ -303,7 +303,7 @@
       <label class="pill-check"><input type="checkbox" id="remOn"> Reminders on</label>
       <label class="pill-check"><input type="checkbox" id="remSound"> Sound</label>
       <label class="f">Check-in reminder<input type="time" id="remCheckin"></label>
-      <label class="f">Dinner count starts<input type="time" id="remDinner"></label>
+      <label class="f">Dinner count time<input type="time" id="remDinner"></label>
       <button id="remNotify" style="align-self:flex-end">Allow phone notifications</button>
       <button id="remTest" style="align-self:flex-end">Test a reminder</button>
     </div>
@@ -463,10 +463,18 @@ function staysForDinner(st,day){
 }
 function dinnerList(day){ return activeStudents().filter(st=>staysForDinner(st,day)); }
 function dinnerIsFinal(day){ return day<todayStr() || (day===todayStr() && nowHM()>=dinnerTime()); }
-function showDinner(){
+function fireDinner(test){
+  chime(); if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  const n=dinnerList(todayStr()).length;
+  if(document.hidden && "Notification" in window && Notification.permission==="granted"){
+    navigator.serviceWorker?.getRegistration().then(r=>r&&r.showNotification(`ELOP · Dinner count: ${n}`,{body:`${n} students on site after ${fmt12(dinnerTime())}`,tag:"dinner",icon:"icons/icon-192.png"})).catch(()=>{});
+  }
+  const prev=curDay; curDay=todayStr(); showDinner(test); curDay=prev;
+}
+function showDinner(test){
   const list=dinnerList(curDay), byG={};
   list.forEach(s=>{ const g=s.grade?("Gr "+s.grade):"No grade"; byG[g]=(byG[g]||0)+1; });
-  showModal({icon:"🍽️", title:`Dinner count: ${list.length}`,
+  showModal({icon:"🍽️", title:`${test?"Test · ":""}${fmt12(dinnerTime())} · Dinner count: ${list.length}`,
     html:`<p>${dinnerIsFinal(curDay)?`Students on site after ${fmt12(dinnerTime())}`:`Projected: checked-in students picked up after ${fmt12(dinnerTime())} (updates as kids check in and out)`} · ${niceDate(curDay)}</p>
       ${list.length?`<div class="namechips" style="margin-bottom:8px">${Object.entries(byG).sort().map(([g,n])=>`<span style="background:var(--blue-l);color:var(--blue-d)">${esc(g)}: ${n}</span>`).join("")}</div>
       <div class="namechips">${list.map(s=>`<span style="background:var(--gray);color:var(--ink)">${esc(s.name)}</span>`).join("")}</div>`:""}`,
@@ -859,8 +867,11 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.3.1";
 const PATCH_NOTES = [
+  {v:"1.3.1", date:"Dec 11, 2026", notes:[
+    "🍽️ Dinner count is now its own timed reminder: countdown at the top, then a pop-up and chime with the count at dinner time (4:30 by default)",
+    "Change the dinner time in Settings → Reminders"]},
   {v:"1.3.0", date:"Dec 11, 2026", notes:[
     "🍽️ Dinner count: everyone on site after 4:30, shown on the Today screen (tap it for names and a count by grade)",
     "The 4:30 reminder pop-up now shows the dinner count",
@@ -922,11 +933,13 @@ function hmToMin(hm){ const [h,m]=hm.split(":").map(Number); return h*60+m; }
 function checkpoints(){
   const cps=[];
   if(db.reminders.checkin) cps.push({id:"checkin",time:db.reminders.checkin,label:"Check-in time"});
+  cps.push({id:"dinner",time:dinnerTime(),label:"🍽️ Dinner count",dinner:true});
   db.slots.forEach(s=>{ if(s.time) cps.push({id:"slot-"+s.id,time:s.time,label:`${s.label} pickup`,slot:s.id}); });
-  return cps.sort((a,b)=>a.time.localeCompare(b.time));
+  return cps.sort((a,b)=>a.time.localeCompare(b.time)||(a.dinner?1:0)-(b.dinner?1:0));
 }
 function isSchoolDay(){ const d=new Date().getDay(); return d>=1&&d<=5; }
 function stillHereAt(cp){
+  if(cp.dinner) return dinnerList(todayStr());
   const t=todayStr();
   if(cp.id==="checkin") return activeStudents().filter(st=>statusOf(dayRec(t,st.id,false))==="none");
   return activeStudents().filter(st=>{ const s=slotById(slotFor(st,t)); return s.time && s.time<=cp.time && statusOf(dayRec(t,st.id,false))==="here"; });
@@ -941,6 +954,7 @@ function chime(){
       o.start(t); o.stop(t+.65); }); }catch(e){}
 }
 function fireReminder(cp,test){
+  if(cp.dinner) return fireDinner(test);
   const list=stillHereAt(cp), isIn=cp.id==="checkin";
   chime(); if(navigator.vibrate) navigator.vibrate([200,100,200]);
   const title=`${fmt12(cp.time)} · ${cp.label}`;
@@ -950,7 +964,7 @@ function fireReminder(cp,test){
     navigator.serviceWorker?.getRegistration().then(r=>r&&r.showNotification("ELOP · "+title,{body:msg.replace(":",""),tag:cp.id,icon:"icons/icon-192.png"})).catch(()=>{});
   }
   showModal({icon:isIn?"📋":"⏰", title:(test?"Test · ":"")+title,
-    html:`${cp.time===dinnerTime()&&!isIn?`<p style="font-size:18px;color:var(--ink)"><b>🍽️ Dinner count: ${dinnerList(todayStr()).length}</b></p>`:""}<p>${msg}</p>${list.length?`<div class="namechips">${list.slice(0,40).map(s=>`<span>${esc(s.name)}</span>`).join("")}${list.length>40?`<span>+${list.length-40} more</span>`:""}</div>`:""}`,
+    html:`<p>${msg}</p>${list.length?`<div class="namechips">${list.slice(0,40).map(s=>`<span>${esc(s.name)}</span>`).join("")}${list.length>40?`<span>+${list.length-40} more</span>`:""}</div>`:""}`,
     buttons:[...(list.length?[{label:"Show them",fn:()=>{ curDay=todayStr(); filterSlot=cp.slot||null; $("#search").value=""; $("#clubFilter").value=""; goTab("day"); }}]:[]),{label:"OK",cls:"primary"}]});
 }
 function tickTimers(){
@@ -961,7 +975,7 @@ function tickTimers(){
   if(!db.reminders.on){ pill.textContent="🔕 Reminders off"; pill.classList.remove("soon"); }
   else if(!next){ pill.textContent= isSchoolDay()?"✅ Done for today":"🌤️ No reminders today"; pill.classList.remove("soon"); }
   else { const mins=hmToMin(next.time)-hmToMin(now);
-    pill.textContent = `⏰ ${next.label} ` + (mins<=60 ? `in ${mins} min` : `at ${fmt12(next.time)}`);
+    pill.textContent = `⏰ ${cps.filter(c=>c.time===next.time).map(c=>c.label).join(" + ")} ` + (mins<=60 ? `in ${mins} min` : `at ${fmt12(next.time)}`);
     pill.classList.toggle("soon",mins<=10); }
   if(!db.reminders.on||!isSchoolDay()) return;
   let fired={}; try{ fired=JSON.parse(localStorage.getItem("elop-fired"))||{}; }catch(e){}
@@ -980,7 +994,7 @@ function renderReminders(){
 $("#remOn").onchange=e=>{ db.reminders.on=e.target.checked; save(); tickTimers(); };
 $("#remSound").onchange=e=>{ db.reminders.sound=e.target.checked; save(); };
 $("#remCheckin").onchange=e=>{ db.reminders.checkin=e.target.value; save(); tickTimers(); };
-$("#remDinner").onchange=e=>{ db.reminders.dinner=e.target.value||"16:30"; save(); renderDay(); };
+$("#remDinner").onchange=e=>{ db.reminders.dinner=e.target.value||"16:30"; save(); renderDay(); tickTimers(); };
 $("#remNotify").onclick=()=>Notification.requestPermission().then(renderReminders);
 $("#remTest").onclick=()=>{ const cps=checkpoints(); fireReminder(cps.find(c=>c.time>nowHM())||cps[cps.length-1],true); };
 
