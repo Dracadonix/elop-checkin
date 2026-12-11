@@ -67,6 +67,11 @@
   .chip b{display:block;font-size:22px;line-height:1.1;color:var(--ink)}
   .chip span{font-size:12px;color:var(--muted)}
   .chip.hero{background:var(--blue);border-color:var(--blue)} .chip.hero b,.chip.hero span{color:#fff}
+  .seglabel{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .seg button{border-radius:999px;padding:7px 14px}
+  .seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .seg input[type=time]{border-radius:999px;border-color:var(--blue)}
   .chip.dinner{background:#FFF6DB;border-color:#FFD43B} .chip.dinner b{color:#8A5A00}
   .chip.on{outline:3px solid var(--blue-l);border-color:var(--blue)}
   .chip.hero.on{outline-color:#B9CBFA}
@@ -302,8 +307,10 @@
     <div class="row">
       <label class="pill-check"><input type="checkbox" id="remOn"> Reminders on</label>
       <label class="pill-check"><input type="checkbox" id="remSound"> Sound</label>
-      <label class="f">Check-in reminder<input type="time" id="remCheckin"></label>
-      <label class="f">Dinner count time<input type="time" id="remDinner"></label>
+    </div>
+    <div style="margin-top:14px"><div class="seglabel">📋 Check-in reminder</div><div class="seg" id="segCheckin"></div></div>
+    <div style="margin-top:12px"><div class="seglabel">🍽️ Dinner count time</div><div class="seg" id="segDinner"></div></div>
+    <div class="row" style="margin-top:14px">
       <button id="remNotify" style="align-self:flex-end">Allow phone notifications</button>
       <button id="remTest" style="align-self:flex-end">Test a reminder</button>
     </div>
@@ -867,8 +874,10 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.3.1";
+const APP_VERSION = "1.3.2";
 const PATCH_NOTES = [
+  {v:"1.3.2", date:"Dec 11, 2026", notes:[
+    "⏱️ Dinner count and check-in reminder times are now quick-pick buttons (4:00, 4:30, 5:00, 5:30 / 3:00–3:45), with a ✏️ Manual option for any other time"]},
   {v:"1.3.1", date:"Dec 11, 2026", notes:[
     "🍽️ Dinner count is now its own timed reminder: countdown at the top, then a pop-up and chime with the count at dinner time (4:30 by default)",
     "Change the dinner time in Settings → Reminders"]},
@@ -986,15 +995,28 @@ function tickTimers(){
 }
 $("#nextTimer").onclick=()=>{ goTab("data"); $("#remCard").scrollIntoView({behavior:"smooth"}); };
 function renderReminders(){
-  $("#remOn").checked=db.reminders.on; $("#remSound").checked=db.reminders.sound; $("#remCheckin").value=db.reminders.checkin||""; $("#remDinner").value=db.reminders.dinner||"16:30";
+  $("#remOn").checked=db.reminders.on; $("#remSound").checked=db.reminders.sound; renderSeg("segCheckin","checkin",["15:00","15:15","15:30","15:45"]); renderSeg("segDinner","dinner",["16:00","16:30","17:00","17:30"]);
   const nb=$("#remNotify");
   if(!("Notification" in window)){ nb.classList.add("hidden"); }
   else if(Notification.permission==="granted"){ nb.textContent="✓ Notifications allowed"; nb.disabled=true; }
 }
 $("#remOn").onchange=e=>{ db.reminders.on=e.target.checked; save(); tickTimers(); };
 $("#remSound").onchange=e=>{ db.reminders.sound=e.target.checked; save(); };
-$("#remCheckin").onchange=e=>{ db.reminders.checkin=e.target.value; save(); tickTimers(); };
-$("#remDinner").onchange=e=>{ db.reminders.dinner=e.target.value||"16:30"; save(); renderDay(); tickTimers(); };
+/* preset time buttons + Manual */
+const manualOpen={};
+function renderSeg(elId,key,presets){
+  const cur=db.reminders[key]||"", isPreset=presets.includes(cur), man=manualOpen[key]||(!isPreset&&cur);
+  $("#"+elId).innerHTML=presets.map(t=>`<button data-t="${t}" class="${!man&&cur===t?"on":""}">${fmt12(t)}</button>`).join("")
+    +`<button data-t="manual" class="${man?"on":""}">✏️ Manual</button>`
+    +(man?`<input type="time" value="${cur}" data-man>`:"");
+  const el=$("#"+elId);
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    if(b.dataset.t==="manual"){ manualOpen[key]=true; renderSeg(elId,key,presets); el.querySelector("[data-man]").focus(); return; }
+    manualOpen[key]=false; setRemTime(key,b.dataset.t); renderSeg(elId,key,presets);
+  });
+  const mi=el.querySelector("[data-man]"); if(mi) mi.onchange=()=>{ if(mi.value) setRemTime(key,mi.value); };
+}
+function setRemTime(key,t){ db.reminders[key]=t; save(); renderDay(); tickTimers(); toast((key==="dinner"?"Dinner count":"Check-in reminder")+" set to "+fmt12(t)); }
 $("#remNotify").onclick=()=>Notification.requestPermission().then(renderReminders);
 $("#remTest").onclick=()=>{ const cps=checkpoints(); fireReminder(cps.find(c=>c.time>nowHM())||cps[cps.length-1],true); };
 

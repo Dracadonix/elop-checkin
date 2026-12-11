@@ -1,5 +1,8 @@
 # Patch notes
 
+## v1.3.2 (Dec 11, 2026)
+- ⏱️ Dinner count and check-in reminder times are quick-pick buttons, with a ✏️ Manual option for any other time
+
 ## v1.3.1 (Dec 11, 2026)
 - 🍽️ Dinner count is its own timed reminder: countdown at the top, then a pop-up and chime with the count at dinner time (4:30 by default)
 - Dinner time is adjustable in Settings → Reminders
