@@ -106,12 +106,12 @@
   label.f{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px;font-weight:600}
   .pill-check{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:#fff;font-size:14px;cursor:pointer}
   .pill-check:has(input:checked){background:var(--blue-l);border-color:var(--blue);color:var(--blue-d)}
-  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:all .2s;pointer-events:none;z-index:60;font-weight:600;box-shadow:var(--shadow)}
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:all .2s;pointer-events:none;z-index:95;font-weight:600;box-shadow:var(--shadow)}
   #toast.show{opacity:1;transform:translateX(-50%)}
   footer.foot{text-align:center;font-size:12px;color:var(--muted);padding:6px 16px 28px}
   footer.foot button{font-size:12px}
   /* modal */
-  .modal{position:fixed;inset:0;background:rgba(11,22,52,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50;padding:18px;animation:fade .15s}
+  .modal{position:fixed;inset:0;background:rgba(11,22,52,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;z-index:80;padding:18px;animation:fade .15s}
   .mbox{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:26px 24px 20px;box-shadow:0 20px 60px rgba(11,22,52,.35);text-align:center;max-height:85vh;overflow:auto;animation:pop .18s}
   .micon{width:64px;height:64px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;font-size:32px;background:var(--blue-l)}
   .mbox h2{margin:0 0 8px;font-size:20px}
@@ -125,6 +125,62 @@
   .vtag{display:inline-block;background:var(--blue-l);color:var(--blue-d);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
   @keyframes fade{from{opacity:0}} @keyframes pop{from{transform:scale(.94);opacity:0}}
   .printonly{display:none}
+  /* header buttons */
+  .hdrbtns{display:flex;gap:8px;flex:none;position:relative;z-index:1}
+  .brand>div{min-width:0}
+  .brand h1,.hsub{overflow:hidden;text-overflow:ellipsis}
+  .hbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:6px 12px;min-height:0;box-shadow:none}
+  .hbtn:hover{background:rgba(255,255,255,.24)}
+  .hbtn.sos{background:#E03131;border-color:#FF8787;box-shadow:0 2px 8px rgba(224,49,49,.4)}
+  .hbtn.sos:hover{background:#C92A2A}
+  .hbtn.sos.active{animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,135,135,.55)}}
+  button.danger{background:#E03131;border-color:#E03131;color:#fff}
+  button.danger:hover{background:#C92A2A}
+  textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical;outline:none}
+  textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+  .mbox.wide{max-width:760px;text-align:left}
+  .mbox.wide .micon{margin-left:0}
+  .mbox table{font-size:13px}
+  canvas.qr{width:min(76vw,340px);height:auto;aspect-ratio:1;border-radius:12px;margin:8px auto;display:block;box-shadow:var(--shadow)}
+  .scanbox{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1;width:min(76vw,340px);margin:8px auto}
+  .scanbox video{width:100%;height:100%;object-fit:cover;display:block}
+  .em-prog{height:8px;background:var(--gray);border-radius:99px;overflow:hidden;margin-top:10px}
+  .em-prog>div{height:100%;width:0;background:var(--green);transition:width .2s}
+  /* emergency roll call */
+  #emergency{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+  .em-top{position:sticky;top:0;background:linear-gradient(135deg,#E03131,#A61E1E);color:#fff;padding:14px 18px;padding-top:max(14px,env(safe-area-inset-top));z-index:2;box-shadow:0 4px 18px rgba(166,30,30,.3)}
+  .em-top .em-prog{background:rgba(255,255,255,.25)} .em-top .em-prog>div{background:#fff}
+  .em-title{font-size:20px;font-weight:800}
+  .em-clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+  .em-top input{flex:1;min-width:120px}
+  .em-top button{color:var(--ink);font-weight:700}
+  .em-top button.danger{color:#fff;background:#7A1010;border-color:#fff}
+  #emList{max-width:820px;margin:0 auto;padding:14px}
+  .em-h{font-size:14px;color:var(--muted);margin:14px 4px 8px}
+  .em-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#fff;border:2px solid #FFC9C9;margin-bottom:8px;cursor:pointer;user-select:none;-webkit-user-select:none}
+  .em-row.ok{border-color:#B2F2BB;background:#F4FCF6}
+  .em-check{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #FA5252;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff}
+  .em-row.ok .em-check{background:var(--green);border-color:var(--green)}
+  .em-call{font-size:22px;text-decoration:none;padding:6px 8px;border-radius:10px;background:var(--blue-l)}
+  .em-done{background:var(--greenbg);color:var(--green);padding:18px;border-radius:14px;text-align:center;font-weight:700;font-size:18px}
+  /* PIN lock */
+  #lock{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,var(--blue),var(--navy));color:#fff;display:grid;place-items:center;padding:20px}
+  .lock-box{text-align:center;width:100%;max-width:320px}
+  .lock-box h2{margin:12px 0 4px}
+  .lock-ico{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:30px;margin:0 auto}
+  .dots{display:flex;gap:14px;justify-content:center;margin:18px 0 24px;min-height:16px}
+  .dots span{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+  .dots span.f{background:#fff}
+  .dots.shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+  .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;justify-items:center}
+  .keypad button{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:26px;font-weight:600;box-shadow:none}
+  .keypad button:hover{background:rgba(255,255,255,.24)}
+  .keypad .blank{visibility:hidden}
+  #forgotPin{color:rgba(255,255,255,.8);margin-top:18px}
+  .drill{border-left:4px solid var(--blue);padding:6px 12px;margin:8px 0;background:var(--blue-ll);border-radius:8px;font-size:14px}
+  .drill.bad{border-color:var(--red);background:var(--redbg)}
   /* ---------- phone layout ---------- */
   @media (max-width:720px){
     body{font-size:16px}
@@ -145,13 +201,13 @@
     .chip{padding:8px 10px;min-width:0}.chip b{font-size:20px}
     button{min-height:42px}
     button.small{min-height:40px;padding:6px 14px;font-size:15px}
-    table,thead,tbody,tr,td{display:block;width:100%}
-    thead{display:none}
-    tr{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-    tr:last-child{border-bottom:none}
+    main table,main thead,main tbody,main tr,main td{display:block;width:100%}
+    main thead{display:none}
+    main tr{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+    main tr:last-child{border-bottom:none}
     tbody tr:hover td{background:none}
-    td{border:none;padding:0}
-    tr.overdue{background:var(--redbg);border-radius:12px;padding:12px;margin:4px 0}
+    main td{border:none;padding:0}
+    main tr.overdue{background:var(--redbg);border-radius:12px;padding:12px;margin:4px 0}
     tr.overdue td{background:none}
     td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;margin-bottom:2px}
     td.c-name{grid-column:1/2}
@@ -164,10 +220,18 @@
     #rosterBody td:first-child{grid-column:1/-1}
     label.f{flex:1 1 140px}
     label.f input,label.f select{width:100%!important}
-    #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+    #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px)}
+    #toast.show{transform:translateX(-50%)}
+    .hbtn .lbl{display:none}
+    .hsub{flex-wrap:nowrap;white-space:nowrap}
+    .hsub .lock{display:none}
+    .hsub>span:nth-child(2){display:none}
+    .hbtn{padding:6px 10px;font-size:18px}
+    .em-title{font-size:17px}
+    .em-clock{font-size:24px}
   }
   @media print{
-    header,nav,.noprint,#toast,.modal,footer{display:none!important}
+    header,nav,.noprint,#toast,.modal,footer,#emergency,#lock{display:none!important}
     body{background:#fff;font-size:12px}
     main{padding:0;max-width:none}
     .card{box-shadow:none;padding:0;margin-bottom:10px}
@@ -187,12 +251,17 @@
       <div class="hsub"><span id="clock"></span><span>·</span><span class="lock" title="This app can't send data over the internet">🔒 Data stays on this device</span></div>
     </div>
   </div>
+  <div class="hdrbtns">
+    <button id="lockBtn" class="hbtn hidden" title="Lock the app">🔒</button>
+    <button id="sosBtn" class="hbtn sos" title="Emergency roll call">🚨 <span class="lbl">Emergency</span></button>
+  </div>
   <div id="nextTimer" class="timerpill" title="Tap to see reminder settings"></div>
   <div class="spacer"></div>
   <nav>
     <button data-tab="day" class="on"><span class="ni">📋</span><span>Today</span></button>
     <button data-tab="roster"><span class="ni">👥</span><span>Roster</span></button>
     <button data-tab="clubs"><span class="ni">🏅</span><span>Clubs</span></button>
+    <button data-tab="reports"><span class="ni">📊</span><span>Reports</span></button>
     <button data-tab="data"><span class="ni">⚙️</span><span>Settings</span></button>
   </nav>
   <span id="saveState"></span>
@@ -242,6 +311,7 @@
       <span class="spacer"></span>
       <input type="text" id="rSearch" placeholder="Search…">
       <button id="importCsvBtn" class="primary">Import Excel or CSV</button>
+      <button id="pasteBtn">📋 Paste a list</button>
       <button id="templateBtn">Download CSV template</button>
       <input type="file" id="csvFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
     </div>
@@ -275,6 +345,35 @@
   <div id="clubList"></div>
 </section>
 
+<!-- ============ REPORTS ============ -->
+<section id="tab-reports" class="hidden">
+  <div class="card noprint">
+    <div class="row">
+      <label class="f">Month<input type="month" id="repMonth"></label>
+      <span class="spacer"></span>
+      <button id="repStudentsCsv" style="align-self:flex-end">Export by student</button>
+      <button id="repDailyCsv" style="align-self:flex-end">Export day by day</button>
+      <button id="repPrint" style="align-self:flex-end">Print</button>
+    </div>
+  </div>
+  <div class="printonly"><h2 id="repPrintTitle"></h2></div>
+  <div class="card"><div class="stats" id="repStats"></div></div>
+  <div class="card">
+    <h2 style="margin-top:0">By student</h2>
+    <table>
+      <thead><tr><th>Student</th><th>Grade</th><th>Days here</th><th>Absent</th><th>Total hours</th><th>Avg pickup</th><th>Late pickups</th><th>Dinners</th><th>No checkout</th></tr></thead>
+      <tbody id="repStudents"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Day by day</h2>
+    <table>
+      <thead><tr><th>Date</th><th>Attended</th><th>Absent</th><th>Dinner count</th><th>Late pickups</th></tr></thead>
+      <tbody id="repDaily"></tbody>
+    </table>
+  </div>
+</section>
+
 <!-- ============ DATA ============ -->
 <section id="tab-data" class="hidden">
   <div class="card">
@@ -300,6 +399,25 @@
       <button id="exportRangeCsv" style="align-self:flex-end">Export date range (CSV)</button>
     </div>
     <p class="note">CSV files open in Excel or Google Sheets. Backups are .json files that only this page reads.</p>
+  </div>
+  <div class="card" id="syncCard">
+    <h2 style="margin-top:0">📲 Sync between phones</h2>
+    <p class="note">Pass check-ins from one device to another by scanning a code on the screen. No internet needed: the phones just look at each other. When both phones changed the same kid, the newer change wins.</p>
+    <div class="row">
+      <button class="primary" id="syncSendDay">Send today's check-ins</button>
+      <button id="syncSendFull">Send everything (set up a new phone)</button>
+      <button class="go" id="syncRecv">📷 Receive</button>
+      <button id="syncFileBtn">Open sync file…</button>
+      <input type="file" id="syncFile" accept=".json,application/json" class="hidden">
+    </div>
+  </div>
+  <div class="card" id="pinCard">
+    <h2 style="margin-top:0">🔐 PIN lock</h2>
+    <div id="pinBody"></div>
+  </div>
+  <div class="card" id="drillCard">
+    <h2 style="margin-top:0">🚨 Emergency drill log</h2>
+    <div id="drillBody"></div>
   </div>
   <div class="card" id="remCard">
     <h2 style="margin-top:0">⏰ Reminders</h2>
@@ -331,8 +449,35 @@
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="mbox"><div class="micon" id="mIcon"></div><h2 id="mTitle"></h2><div id="mBody"></div><div class="row mbtns" id="mBtns"></div></div>
 </div>
+<div id="emergency" class="hidden" role="dialog" aria-label="Emergency roll call">
+  <div class="em-top">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+      <div><div class="em-title">🚨 Emergency roll call</div><div id="emCount"></div></div>
+      <div class="em-clock" id="emClock">0:00</div>
+    </div>
+    <div class="em-prog"><div id="emBar"></div></div>
+    <div class="row" style="margin-top:10px">
+      <input type="text" id="emSearch" placeholder="Search name…">
+      <button id="emMin">Minimize</button>
+      <button id="emEnd" class="danger" style="border-color:#fff">End</button>
+    </div>
+  </div>
+  <div id="emList"></div>
+</div>
+<div id="lock" class="hidden">
+  <div class="lock-box">
+    <div class="lock-ico">🔒</div>
+    <h2>ELOP Check-In</h2>
+    <div id="lockMsg">Enter your PIN</div>
+    <div class="dots" id="lockDots"></div>
+    <div class="keypad" id="keypad"></div>
+    <button class="link" id="forgotPin">Forgot PIN?</button>
+  </div>
+</div>
 <div id="toast"></div>
 
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
 <script>
 "use strict";
 /* ---------------- constants & state ---------------- */
@@ -355,7 +500,7 @@ function load(){
   try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if(d && d.students) return fixup(d); }catch(e){}
   return blank();
 }
-function fixup(d){ d.reminders=Object.assign({on:true,sound:true,checkin:"15:30",dinner:"16:30"},d.reminders||{});  if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
+function fixup(d){ d.reminders=Object.assign({on:true,sound:true,checkin:"15:30",dinner:"16:30"},d.reminders||{});  if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.drills=d.drills||[]; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
 
 /* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
@@ -501,7 +646,7 @@ function renderDay(){
   studs.forEach(st=>{ const r=dayRec(curDay,st.id,false), k=statusOf(r), sl=slotFor(st,curDay);
     if(k==="here")here++; else if(k==="out")out++; else if(k==="absent")abs++; else none++;
     if(per[sl]){ if(k!=="absent") per[sl].total++; if(k==="here") per[sl].here++; } });
-  let h=`<button class="chip hero ${filterSlot===null?"on":""}" data-f=""><b>${here}</b><span>Still here (all)</span></button>
+  let h=`<button class="chip hero ${filterSlot===null?"on":""}" data-f=""><b>${here}</b><span>Still here (${cf?esc((db.clubs.find(c=>c.id===cf)||{}).name||"club"):"all"})</span></button>
          <button class="chip dinner" id="dinnerChip"><b>🍽️ ${dinnerList(curDay).length}</b><span>Dinner (5:00+ &amp; Bus)</span></button>
          <div class="chip" style="cursor:default"><b>${out}</b><span>Checked out</span></div>
          <div class="chip" style="cursor:default"><b>${none}</b><span>Not checked in</span></div>
@@ -552,7 +697,7 @@ function renderDay(){
 
 $("#groups").addEventListener("click",e=>{
   const b=e.target.closest("button[data-a]"); if(!b) return;
-  const id=b.dataset.id, st=db.students.find(x=>x.id===id), r=dayRec(curDay,id,true);
+  const id=b.dataset.id, st=db.students.find(x=>x.id===id), r=touch(dayRec(curDay,id,true));
   switch(b.dataset.a){
     case "in": r.in=nowHM(); delete r.absent; toast(st.name+" checked in"); break;
     case "absent": r.absent=true; delete r.in; delete r.out; break;
@@ -567,7 +712,7 @@ $("#groups").addEventListener("click",e=>{
 });
 $("#groups").addEventListener("change",e=>{
   const el=e.target, a=el.dataset.a, id=el.dataset.id; if(!a) return;
-  const r=dayRec(curDay,id,true);
+  const r=touch(dayRec(curDay,id,true));
   if(a==="tin"){ if(el.value) r.in=el.value; else { delete r.in; delete r.out; } }
   if(a==="tout"){ if(el.value) r.out=el.value; else delete r.out; }
   if(a==="by"){ r.by=el.value.trim(); }
@@ -585,7 +730,7 @@ $("#checkInAll").onclick=()=>{
   const list=activeStudents().filter(st=>statusOf(dayRec(curDay,st.id,false))==="none");
   if(!list.length) return toast("Everyone's already marked");
   if(!confirm(`Check in ${list.length} student(s) at ${fmt12(nowHM())}?`)) return;
-  const t=nowHM(); list.forEach(st=>{dayRec(curDay,st.id,true).in=t;}); save(); renderDay();
+  const t=nowHM(); list.forEach(st=>{touch(dayRec(curDay,st.id,true)).in=t;}); save(); renderDay();
 };
 // refresh overdue flags every minute
 setInterval(()=>{ if(!$("#tab-day").classList.contains("hidden") && document.activeElement.tagName!=="INPUT" && document.activeElement.tagName!=="SELECT") renderDay(); },60000);
@@ -609,18 +754,18 @@ function renderRoster(){
 }
 $("#rosterBody").addEventListener("change",e=>{
   const el=e.target, s=db.students.find(x=>x.id===el.dataset.id); if(!s) return;
-  s[el.dataset.k]=el.value.trim(); save(); toast("Saved");
+  s[el.dataset.k]=el.value.trim(); s.u=Date.now(); save(); toast("Saved");
 });
 $("#rosterBody").addEventListener("click",e=>{
   const id=e.target.dataset.del; if(!id) return;
   const s=db.students.find(x=>x.id===id);
   if(!confirm(`Remove ${s.name} from the roster? Past check-in records are kept.`)) return;
-  s.active=false; save(); renderRoster();
+  s.active=false; s.u=Date.now(); save(); renderRoster();
 });
 $("#rSearch").oninput=renderRoster;
 $("#addStudent").onclick=()=>{
   const name=$("#nName").value.trim(); if(!name) return $("#nName").focus();
-  db.students.push({id:uid(),name,grade:$("#nGrade").value.trim(),slot:$("#nSlot").value,guardian:$("#nGuardian").value.trim(),phone:$("#nPhone").value.trim(),notes:$("#nNotes").value.trim(),active:true});
+  db.students.push({id:uid(),name,grade:$("#nGrade").value.trim(),slot:$("#nSlot").value,guardian:$("#nGuardian").value.trim(),phone:$("#nPhone").value.trim(),notes:$("#nNotes").value.trim(),clubs:[],active:true,u:Date.now()});
   ["#nName","#nGrade","#nGuardian","#nPhone","#nNotes"].forEach(s=>$(s).value="");
   save(); renderRoster(); $("#nName").focus(); toast(name+" added");
 };
@@ -705,22 +850,9 @@ $("#csvFile").onchange=async e=>{
     else if(/\.xls$/i.test(file.name)) return alert("That's an old-style Excel file (.xls). Open it in Excel and use File → Save As → Excel Workbook (.xlsx), then import that.");
     else rows=parseCSV(await file.text());
   }catch(err){ return alert("Couldn't read that file. Make sure it's an Excel (.xlsx) or CSV file."); }
-  if(rows.length<2) return alert("That file looks empty.");
-  const hdr=rows[0].map(h=>h.trim().toLowerCase());
-  const col=(...names)=>hdr.findIndex(h=>names.some(n=>h.includes(n)));
-  const ci={name:col("name","student"),first:col("first"),last:col("last"),grade:col("grade","gr"),slot:col("checkout","check out","pickup","time","group","dismiss"),guardian:col("guardian","parent"),phone:col("phone","cell"),notes:col("note")};
-  if(ci.name<0 && ci.first<0) return alert("Couldn't find a Name column in the first row. Use the template as a guide.");
-  let added=0, updated=0;
-  rows.slice(1).forEach(r=>{
-    const g=i=>i>=0?(r[i]||"").trim():"";
-    let name = ci.first>=0&&ci.last>=0 ? `${g(ci.last)}, ${g(ci.first)}` : g(ci.name);
-    if(!name||name===",") return;
-    const rec={grade:g(ci.grade),slot:matchSlot(g(ci.slot)),guardian:g(ci.guardian),phone:g(ci.phone),notes:g(ci.notes)};
-    const ex=db.students.find(s=>s.name.toLowerCase()===name.toLowerCase());
-    if(ex){ Object.keys(rec).forEach(k=>{ if(rec[k]) ex[k]=rec[k]; }); ex.active=true; updated++; }
-    else { db.students.push({id:uid(),name,...rec,active:true}); added++; }
-  });
-  save(); renderRoster(); toast(`${added} added, ${updated} updated`);
+  const m=mapRows(rows);
+  if(m.error) return alert(m.error+" Use the template as a guide.");
+  const r=importRecs(m.recs); toast(`${r.added} added, ${r.updated} updated`);
 };
 
 /* ---------------- DATA TAB ---------------- */
@@ -832,14 +964,14 @@ function addToClub(c,ids){
   for(const id of ids){
     if(c.cap && clubMembers(c).length>=c.cap){ toast(`${c.name} is full`); break; }
     const s=db.students.find(x=>x.id===id); if(!s) continue;
-    s.clubs=s.clubs||[]; if(!s.clubs.includes(c.id)){ s.clubs.push(c.id); added++; }
+    s.clubs=s.clubs||[]; if(!s.clubs.includes(c.id)){ s.clubs.push(c.id); s.u=Date.now(); added++; }
   }
   return added;
 }
 $("#addClub").onclick=()=>{
   const name=$("#cName").value.trim(); if(!name) return $("#cName").focus();
   const cap=parseInt($("#cCap").value,10);
-  db.clubs.push({id:uid(),name,type:$("#cType").value,leader:$("#cLeader").value.trim(),where:$("#cWhere").value.trim(),cap:cap>0?cap:null,
+  db.clubs.push({id:uid(),u:Date.now(),name,type:$("#cType").value,leader:$("#cLeader").value.trim(),where:$("#cWhere").value.trim(),cap:cap>0?cap:null,
     grades:readChecks("gNew"),days:readChecks("dNew")});
   ["#cName","#cLeader","#cWhere","#cCap"].forEach(s=>$(s).value="");
   $("#cGrades").querySelectorAll("input").forEach(x=>x.checked=false);
@@ -854,11 +986,11 @@ $("#clubList").addEventListener("click",e=>{
       const v=k=>card.querySelector(`.edit [data-k="${k}"]`).value.trim();
       c.name=v("name")||c.name; c.type=v("type"); c.leader=v("leader"); c.where=v("where");
       const cap=parseInt(v("cap"),10); c.cap=cap>0?cap:null;
-      c.grades=readChecks("gE",card); c.days=readChecks("dE",card); toast("Saved"); break; }
+      c.grades=readChecks("gE",card); c.days=readChecks("dE",card); c.u=Date.now(); toast("Saved"); break; }
     case "del":
       if(!confirm(`Delete ${c.name}? Students stay on the roster.`)) return;
-      db.clubs=db.clubs.filter(x=>x!==c); db.students.forEach(s=>s.clubs=(s.clubs||[]).filter(id=>id!==c.id)); break;
-    case "rm": { const s=db.students.find(x=>x.id===b.dataset.sid); s.clubs=s.clubs.filter(id=>id!==c.id); break; }
+      db.clubs=db.clubs.filter(x=>x!==c); db.students.forEach(s=>{ if((s.clubs||[]).includes(c.id)){ s.clubs=s.clubs.filter(id=>id!==c.id); s.u=Date.now(); } }); break;
+    case "rm": { const s=db.students.find(x=>x.id===b.dataset.sid); s.clubs=s.clubs.filter(id=>id!==c.id); s.u=Date.now(); break; }
     case "addGrade": {
       const ids=activeStudents().filter(s=>normGrade(s.grade)===b.dataset.grade&&!(s.clubs||[]).includes(c.id)).map(s=>s.id);
       if(!confirm(`Add ${ids.length} grade ${b.dataset.grade} student(s) to ${c.name}?`)) return;
@@ -875,8 +1007,15 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.3.4";
+const APP_VERSION = "1.4.0";
 const PATCH_NOTES = [
+  {v:"1.4.0", date:"Dec 11, 2026", notes:[
+    "🚨 Emergency roll call: one tap pulls up everyone on site as a checklist, with a timer, call buttons, and a drill log",
+    "🔐 PIN lock: set a 4–6 digit PIN to open the app on this device",
+    "📋 Paste a list: copy rows from Sheets, Excel, Docs or a PDF and paste them into the Roster",
+    "📊 Reports tab: monthly attendance by student (days, hours, late pickups, dinners) and day-by-day totals, with Excel export",
+    "📲 Phone-to-phone sync: send check-ins or a whole roster by scanning QR codes. No internet needed",
+    "Fixed: re-importing a roster without a Checkout column no longer resets everyone to Under 4:30"]},
   {v:"1.3.4", date:"Dec 11, 2026", notes:["🚌 Bus riders now count toward dinner"]},
   {v:"1.3.3", date:"Dec 11, 2026", notes:[
     "🍽️ Dinner count now means everyone checked in for the 5:00, 5:30 and 6:00 pickups (Under 4:30 and Bus aren't counted)",
@@ -911,14 +1050,20 @@ const GROUP_COLORS=["#0CA678","#1B4FD8","#7048E8","#E8590C","#F59F00","#D6336C"]
 /* ---------------- modal ---------------- */
 const modalQueue=[]; let modalOpen=false;
 function showModal(m){ modalQueue.push(m); if(!modalOpen) nextModal(); }
+let curModal=null;
+// Pop-up boxes. Options: icon, title, html, buttons:[{label, cls, fn, check}], wide, onShow, onClose.
+// A button's "check" can return false to keep the box open (e.g. when a form isn't filled in yet).
+function closeModal(){ const m=curModal; curModal=null; if(m&&m.onClose) m.onClose(); nextModal(); }
 function nextModal(){
   const m=modalQueue.shift(); if(!m){ modalOpen=false; $("#modal").classList.add("hidden"); return; }
-  modalOpen=true;
+  modalOpen=true; curModal=m;
+  $(".mbox").classList.toggle("wide",!!m.wide);
   $("#mIcon").textContent=m.icon||"ℹ️"; $("#mTitle").textContent=m.title; $("#mBody").innerHTML=m.html||"";
   $("#mBtns").innerHTML=""; (m.buttons||[{label:"OK",cls:"primary"}]).forEach(b=>{
     const el=document.createElement("button"); el.textContent=b.label; if(b.cls) el.className=b.cls;
-    el.onclick=()=>{ nextModal(); b.fn&&b.fn(); }; $("#mBtns").appendChild(el); });
-  $("#modal").classList.remove("hidden"); $("#mBtns button:last-child")?.focus();
+    el.onclick=()=>{ if(b.check && b.check()===false) return; closeModal(); b.fn&&b.fn(); }; $("#mBtns").appendChild(el); });
+  $("#modal").classList.remove("hidden");
+  if(m.onShow) m.onShow(); else $("#mBtns button:last-child")?.focus();
 }
 
 function showPatchNotes(only){
@@ -1025,16 +1170,502 @@ function setRemTime(key,t){ db.reminders[key]=t; save(); renderDay(); tickTimers
 $("#remNotify").onclick=()=>Notification.requestPermission().then(renderReminders);
 $("#remTest").onclick=()=>{ const cps=checkpoints(); fireReminder(cps.find(c=>c.time>nowHM())||cps[cps.length-1],true); };
 
+/* =====================================================================
+   v1.4 FEATURES: paste import, monthly report, emergency roll call,
+   PIN lock, phone-to-phone QR sync
+   ===================================================================== */
+function touch(r){ r.t=Date.now(); return r; }                      // stamp "last changed" time (sync uses it)
+function nameKey(n){ return String(n||"").trim().toLowerCase().replace(/\s+/g," "); }
+function studentByName(n){ const k=nameKey(n); return db.students.find(s=>nameKey(s.name)===k); }
+function studentMap(){ return new Map(db.students.map(s=>[s.id,s])); }
+function fmtHours(m){ return m?`${Math.floor(m/60)}h ${pad(m%60)}m`:"0h"; }
+
+/* ---------- importing rows (shared by CSV, Excel and Paste) ---------- */
+const HEADER_WORDS=/\b(name|student|first|last|grade|checkout|pickup|guardian|parent|phone)\b/i;
+// A row is a header row when most of its filled cells look like column titles
+// (short, no numbers, contain a word like Name/Grade/Phone), e.g. "Student Name | Grade | Pickup".
+const HEADER_VOCAB=new Set("student students name names first last middle preferred grade gr checkout check out pickup pick up dismissal dismiss group time guardian guardians parent parents phone cell mobile home work note notes id no number contact contacts info emergency teacher room email date birth dob address allergies allergy medical of and or the to by".split(" "));
+function isHeaderCell(c){ if(c.length>40||/\d/.test(c)) return false; const w=c.toLowerCase().split(/[^a-z#]+/).filter(Boolean);
+  return w.length>0 && w.every(x=>x==="#"||HEADER_VOCAB.has(x)) && w.some(x=>x!=="of"&&x!=="and"&&x!=="or"&&x!=="the"&&x!=="to"&&x!=="by"); }
+function isHeaderRow(r){ const cells=r.map(c=>c.trim()).filter(Boolean); if(!cells.length) return false;
+  const hits=cells.filter(isHeaderCell).length;
+  return hits>=Math.max(1,Math.ceil(cells.length/2)); }
+// Turns raw rows into student records. Uses the header row if there is one;
+// if not, reads columns in this order: Name, Grade, Checkout, Guardian, Phone, Notes.
+function mapRows(rows){
+  rows=(rows||[]).map(r=>r.map(c=>String(c??""))).filter(r=>r.some(c=>c.trim()));
+  if(!rows.length) return {error:"Nothing to import."};
+  const hdr=rows[0].map(h=>h.trim().toLowerCase());
+  const find=test=>hdr.findIndex(test);
+  let ci={
+    name: find(h=>h.includes("name")&&!h.includes("first")&&!h.includes("last")&&!/parent|guardian|teacher/.test(h)),
+    first: find(h=>h.includes("first")), last: find(h=>h.includes("last")),
+    grade: find(h=>h.includes("grade")||/^gr\.?$/.test(h)),
+    slot: find(h=>/checkout|check out|pickup|pick up|dismiss|group|time/.test(h)),
+    guardian: find(h=>/guardian|parent/.test(h)), phone: find(h=>/phone|cell|mobile/.test(h)), notes: find(h=>h.includes("note"))
+  };
+  if(ci.name<0 && !(ci.first>=0&&ci.last>=0)) ci.name=find(h=>h==="student");
+  let body=rows.slice(1), headerless=false;
+  if(!isHeaderRow(rows[0])){
+    ci={name:0,first:-1,last:-1,grade:1,slot:2,guardian:3,phone:4,notes:5}; body=rows; headerless=true;
+  } else if(ci.name<0 && !(ci.first>=0&&ci.last>=0)) return {error:"Couldn't find a Name column in the first row."};
+  const recs=[];
+  body.forEach(r=>{
+    const g=i=>i>=0&&i<r.length?r[i].replace(/\s+/g," ").trim():"";
+    let name = ci.first>=0&&ci.last>=0 ? [g(ci.last),g(ci.first)].filter(Boolean).join(", ") : g(ci.name);
+    name=name.replace(/^\d+\s*[.)]\s*/,"").replace(/^[•·\-*]\s*/,"").trim().slice(0,80);
+    if(!name||!/[\p{L}]/u.test(name)) return;
+    const raw=g(ci.slot);
+    recs.push({name,grade:g(ci.grade).slice(0,10),slot:matchSlot(raw),slotRaw:raw,guardian:g(ci.guardian).slice(0,80),phone:g(ci.phone).slice(0,30),notes:g(ci.notes).slice(0,200)});
+  });
+  if(!recs.length) return {error:"Couldn't find any student names."};
+  return {recs,headerless};
+}
+function importRecs(recs){
+  let added=0,updated=0; const now=Date.now();
+  recs.forEach(rec=>{
+    const ex=studentByName(rec.name);
+    const fields={grade:rec.grade,slot:rec.slotRaw?rec.slot:"",guardian:rec.guardian,phone:rec.phone,notes:rec.notes};
+    if(ex){ Object.keys(fields).forEach(k=>{ if(fields[k]) ex[k]=fields[k]; }); ex.active=true; ex.u=now; updated++; }
+    else { db.students.push({id:uid(),name:rec.name,grade:rec.grade,slot:rec.slot,guardian:rec.guardian,phone:rec.phone,notes:rec.notes,clubs:[],active:true,u:now}); added++; }
+  });
+  save(); renderAll(); return {added,updated};
+}
+
+/* ---------- Paste a list ---------- */
+function parsePasted(text){
+  const lines=String(text||"").replace(/\r/g,"").split("\n").filter(l=>l.trim());
+  if(!lines.length) return [];
+  if(lines.some(l=>l.includes("\t"))) return lines.map(l=>l.split("\t"));        // from Sheets / Excel / Docs tables
+  if(lines[0].includes(",") && isHeaderRow(parseCSV(lines[0])[0]||[])) return parseCSV(lines.join("\n")); // CSV text with a header
+  return lines.map(l=>[l.trim()]);                                                // one name per line
+}
+$("#pasteBtn").onclick=()=>{
+  let recs=[];
+  showModal({wide:true,icon:"📋",title:"Paste a list",
+    html:`<p>Copy rows from Google Sheets, Excel, a Google Doc table, or a PDF, then paste below. One student per line. If you copy the header row too (Name, Grade, Checkout…), columns are matched automatically.</p>
+      <textarea id="pasteBox" rows="8" placeholder="Lopez, Maria&#10;Kim, Jacob&#10;Ng, Ava"></textarea>
+      <div id="pastePrev" class="note" style="margin-top:8px"></div>`,
+    onShow:()=>{
+      const box=$("#pasteBox"), prev=$("#pastePrev");
+      box.oninput=()=>{
+        const m=mapRows(parsePasted(box.value));
+        if(m.error){ recs=[]; prev.textContent=box.value.trim()?m.error:""; return; }
+        recs=m.recs; const newN=recs.filter(r=>!studentByName(r.name)).length;
+        prev.innerHTML=`<b>${recs.length} student${recs.length===1?"":"s"} found</b> · ${newN} new · ${recs.length-newN} already on the roster${m.headerless?"<br>No header row, so columns are read as: Name, Grade, Checkout, Parent, Phone, Notes":""}
+          <div style="max-height:230px;overflow:auto;margin-top:6px"><table><thead><tr><th>Name</th><th>Grade</th><th>Checkout</th><th>Parent</th></tr></thead><tbody>
+          ${recs.slice(0,100).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.grade)}</td><td>${r.slotRaw?esc(slotById(r.slot).label):"—"}</td><td>${esc(r.guardian)}</td></tr>`).join("")}
+          </tbody></table>${recs.length>100?`<div class="note">…and ${recs.length-100} more</div>`:""}</div>`;
+      };
+      box.focus();
+    },
+    buttons:[{label:"Cancel"},{label:"Import",cls:"primary",
+      check:()=>{ if(!recs.length){ toast("Paste a list first"); return false; } },
+      fn:()=>{ const r=importRecs(recs); toast(`${r.added} added, ${r.updated} updated`); }}]});
+};
+
+/* ---------- Monthly report ---------- */
+function monthDays(ym){ const [y,m]=ym.split("-").map(Number); const n=new Date(y,m,0).getDate(); return Array.from({length:n},(_,i)=>`${ym}-${pad(i+1)}`); }
+function buildReport(ym){
+  const byId=studentMap(), per=new Map(), daily=[];
+  for(const day of monthDays(ym)){
+    const recs=db.days[day]; if(!recs) continue;
+    let att=0,abs=0,din=0,late=0;
+    for(const [sid,r] of Object.entries(recs)){
+      const st=byId.get(sid); if(!st||!r) continue;
+      if(!per.has(sid)) per.set(sid,{st,att:0,abs:0,mins:0,outs:[],late:0,dinner:0,noOut:0});
+      const p=per.get(sid);
+      if(r.absent){ p.abs++; abs++; continue; }
+      if(!r.in) continue;
+      p.att++; att++;
+      if(r.out){ const m=hmToMin(r.out)-hmToMin(r.in); if(m>0) p.mins+=m; p.outs.push(hmToMin(r.out)); } else p.noOut++;
+      if(isLate(st,r,day)){ p.late++; late++; }
+      if(staysForDinner(st,day)){ p.dinner++; din++; }
+    }
+    if(att||abs) daily.push({day,att,abs,din,late});
+  }
+  const rows=[...per.values()].filter(p=>p.att||p.abs).sort((a,b)=>a.st.name.localeCompare(b.st.name));
+  return {daily,rows};
+}
+function avgPickup(p){ if(!p.outs.length) return ""; const a=Math.round(p.outs.reduce((x,y)=>x+y,0)/p.outs.length); return fmt12(`${pad(Math.floor(a/60))}:${pad(a%60)}`); }
+function renderReport(){
+  const inp=$("#repMonth"); if(!inp.value) inp.value=todayStr().slice(0,7);
+  const ym=inp.value; if(!/^\d{4}-\d{2}$/.test(ym)) return;
+  const R=buildReport(ym), sum=k=>R.daily.reduce((a,d)=>a+d[k],0);
+  const monthName=new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const drills=(db.drills||[]).filter(d=>d.day.startsWith(ym)).length;
+  $("#repPrintTitle").textContent=`ELOP monthly attendance · ${monthName}`;
+  $("#repStats").innerHTML=[[R.daily.length,"Program days"],[sum("att"),"Student-days attended"],[R.daily.length?(sum("att")/R.daily.length).toFixed(1):0,"Avg students per day"],
+    ["🍽️ "+sum("din"),"Dinners"],[sum("late"),"Late pickups"],[drills,"Emergency drills"]]
+    .map(([b,t])=>`<div class="chip" style="cursor:default"><b>${b}</b><span>${t}</span></div>`).join("");
+  $("#repStudents").innerHTML=R.rows.length?R.rows.map(p=>`<tr><td class="c-name"><div class="name">${esc(p.st.name)}</div></td>
+    <td data-label="Grade">${esc(p.st.grade||"")}</td><td data-label="Days here">${p.att}</td><td data-label="Absent">${p.abs}</td>
+    <td data-label="Total hours">${fmtHours(p.mins)}</td><td data-label="Avg pickup">${avgPickup(p)||"—"}</td>
+    <td data-label="Late pickups">${p.late}</td><td data-label="Dinners">${p.dinner}</td><td data-label="No checkout">${p.noOut||""}</td></tr>`).join("")
+    :`<tr><td colspan="9" class="empty">No check-ins recorded in ${esc(monthName)}.</td></tr>`;
+  $("#repDaily").innerHTML=R.daily.length?R.daily.map(d=>`<tr><td class="c-name"><div class="name">${esc(niceDate(d.day))}</div></td>
+    <td data-label="Attended">${d.att}</td><td data-label="Absent">${d.abs}</td><td data-label="Dinner">${d.din}</td><td data-label="Late">${d.late}</td></tr>`).join("")
+    :`<tr><td colspan="5" class="empty">Nothing yet.</td></tr>`;
+}
+$("#repMonth").onchange=renderReport;
+$("#repPrint").onclick=()=>window.print();
+$("#repStudentsCsv").onclick=()=>{
+  const ym=$("#repMonth").value, R=buildReport(ym);
+  const lines=[["Student","Grade","Days attended","Days absent","Total hours","Avg pickup","Late pickups","Dinners","Days missing checkout"].join(",")];
+  R.rows.forEach(p=>lines.push([p.st.name,p.st.grade||"",p.att,p.abs,(p.mins/60).toFixed(2),avgPickup(p),p.late,p.dinner,p.noOut].map(csvCell).join(",")));
+  download(`elop-attendance-${ym}.csv`,lines.join("\n"),"text/csv");
+};
+$("#repDailyCsv").onclick=()=>{
+  const ym=$("#repMonth").value, R=buildReport(ym);
+  const lines=[["Date","Attended","Absent","Dinner count","Late pickups"].join(",")];
+  R.daily.forEach(d=>lines.push([d.day,d.att,d.abs,d.din,d.late].join(",")));
+  download(`elop-daily-totals-${ym}.csv`,lines.join("\n"),"text/csv");
+};
+
+/* ---------- Emergency roll call ---------- */
+let emTimer=null;
+function onSiteNow(){ const t=todayStr(); return activeStudents().filter(st=>statusOf(dayRec(t,st.id,false))==="here"); }
+function emBadge(){ const b=$("#sosBtn"); b.classList.toggle("active",!!db.emergency); b.querySelector(".lbl").textContent=db.emergency?"Roll call on":"Emergency"; }
+$("#sosBtn").onclick=()=>{
+  if(db.emergency) return emOpen();
+  const n=onSiteNow().length;
+  showModal({icon:"🚨",title:"Start emergency roll call?",
+    html:`<p>This shows the <b>${n}</b> student${n===1?"":"s"} checked in right now as a checklist. Tap each child as you account for them.</p>`,
+    buttons:[{label:"Cancel"},{label:"Start roll call",cls:"danger",fn:emStart}]});
+};
+function emStart(){
+  db.emergency={day:todayStr(),start:Date.now(),ids:onSiteNow().map(s=>s.id),ok:{}};
+  save(); emOpen();
+}
+function emOpen(){ $("#emSearch").value=""; $("#emergency").classList.remove("hidden"); document.body.style.overflow="hidden"; emRender(); clearInterval(emTimer); emTimer=setInterval(emTick,1000); emBadge(); }
+function emClose(){ $("#emergency").classList.add("hidden"); document.body.style.overflow=""; clearInterval(emTimer); emBadge(); }
+function emTick(){ const e=db.emergency; if(!e) return; const sec=Math.max(0,Math.floor((Date.now()-e.start)/1000)); $("#emClock").textContent=`${Math.floor(sec/60)}:${pad(sec%60)}`; }
+function emList(){ const e=db.emergency, byId=studentMap(); return e?e.ids.map(id=>byId.get(id)).filter(Boolean):[]; }
+function emRender(){
+  const e=db.emergency; if(!e) return;
+  const list=emList(), q=nameKey($("#emSearch").value), okN=list.filter(s=>e.ok[s.id]).length;
+  $("#emCount").innerHTML=`<b>${okN}</b> of <b>${list.length}</b> accounted for`;
+  $("#emBar").style.width=(list.length?okN/list.length*100:100)+"%";
+  const vis=list.filter(s=>!q||nameKey(s.name).includes(q));
+  const row=s=>{
+    const ok=e.ok[s.id], sl=slotById(slotFor(s,e.day)), clubs=clubsToday(s,e.day).map(c=>"🏅 "+esc(c.name));
+    const tel=String(s.phone||"").replace(/[^\d+]/g,"");
+    return `<div class="em-row ${ok?"ok":""}" data-em="${s.id}"><div class="em-check">${ok?"✓":""}</div>
+      <div style="flex:1;min-width:0"><div class="name">${esc(s.name)}</div>
+      <div class="sub">${[s.grade?"Gr "+esc(s.grade):"",esc(sl.label),...clubs,s.notes?"⚠️ "+esc(s.notes):"",ok?"✓ "+fmt12(ok):""].filter(Boolean).join(" · ")}</div></div>
+      ${tel?`<a class="em-call" href="tel:${tel}" title="Call ${esc(s.guardian||"parent")}">📞</a>`:""}</div>`;
+  };
+  const missing=vis.filter(s=>!e.ok[s.id]), found=vis.filter(s=>e.ok[s.id]);
+  $("#emList").innerHTML=(missing.length?`<h3 class="em-h">❗ Not yet accounted for (${missing.length})</h3>${missing.map(row).join("")}`
+      :`<div class="em-done">✅ ${list.length?(q?"Everyone matching is":"Everyone is")+" accounted for":"No students were checked in when the roll call started"}</div>`)
+    +(found.length?`<h3 class="em-h">Accounted for (${found.length})</h3>${found.map(row).join("")}`:"");
+  emTick();
+}
+$("#emList").addEventListener("click",ev=>{
+  if(ev.target.closest("a")) return;
+  const r=ev.target.closest("[data-em]"), e=db.emergency; if(!r||!e) return;
+  const id=r.dataset.em;
+  if(e.ok[id]) delete e.ok[id]; else { e.ok[id]=nowHM(); if(navigator.vibrate) navigator.vibrate(30); }
+  save(); emRender();
+});
+$("#emSearch").oninput=emRender;
+$("#emMin").onclick=emClose;
+$("#emEnd").onclick=()=>{
+  const e=db.emergency; if(!e) return emClose();
+  const list=emList(), missing=list.filter(s=>!e.ok[s.id]);
+  showModal({icon:missing.length?"⚠️":"✅",title:missing.length?`${missing.length} not accounted for`:"Everyone accounted for",
+    html:missing.length?`<p>End the roll call anyway? Still unchecked:</p><div class="namechips">${missing.map(s=>`<span>${esc(s.name)}</span>`).join("")}</div>`
+      :`<p>All ${list.length} students accounted for. End the roll call and save it to the drill log?</p>`,
+    buttons:[{label:"Keep going"},{label:"End roll call",cls:missing.length?"danger":"primary",fn:()=>{
+      db.drills=db.drills||[];
+      db.drills.unshift({day:e.day,start:e.start,end:Date.now(),total:list.length,accounted:list.length-missing.length,missing:missing.map(s=>s.name)});
+      db.drills=db.drills.slice(0,200); db.emergency=null; save(); emClose(); renderDrills(); toast("Saved to the drill log"); }}]});
+};
+function renderDrills(){
+  const d=db.drills||[];
+  $("#drillBody").innerHTML=d.length?d.slice(0,10).map(x=>{
+    const mins=Math.max(1,Math.round((x.end-x.start)/60000)), t=new Date(x.start);
+    return `<div class="drill ${x.missing.length?"bad":""}"><b>${esc(niceDate(x.day))}</b> · ${t.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} · ${mins} min · ${x.accounted}/${x.total} accounted for
+      ${x.missing.length?`<div>Not checked off: ${x.missing.map(esc).join(", ")}</div>`:""}</div>`;
+  }).join(""):`<p class="note">No roll calls yet. Tap 🚨 at the top to start one (it's fine to practice).</p>`;
+}
+
+/* ---------- PIN lock ----------
+   The PIN is never stored, only a scrambled "hash" of it. It's saved on this device only
+   (not in backups or sync). It stops people opening the app; the phone's own passcode is
+   still the real protection for the data. */
+const enc=new TextEncoder();
+const pinSupported=!!(window.crypto&&crypto.subtle);
+async function hashPin(pin,salt){ const b=await crypto.subtle.digest("SHA-256",enc.encode(salt+":"+pin)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); }
+function lockCfg(){ try{ return JSON.parse(localStorage.getItem("elop-lock"))||null; }catch(e){ return null; } }
+function setLockCfg(c){ if(c) localStorage.setItem("elop-lock",JSON.stringify(c)); else localStorage.removeItem("elop-lock"); renderPinCard(); }
+function failState(){ try{ return JSON.parse(localStorage.getItem("elop-lock-fails"))||{n:0,until:0}; }catch(e){ return {n:0,until:0}; } }
+let pinEntry="", lockOpen=false, hiddenAt=0;
+function showLock(){
+  if(!lockCfg()) return;
+  lockOpen=true; pinEntry=""; $("#lock").classList.remove("hidden"); drawDots(); updateLockMsg();
+}
+function drawDots(){ const c=lockCfg(); $("#lockDots").innerHTML=Array.from({length:c?c.len:4},(_,i)=>`<span class="${i<pinEntry.length?"f":""}"></span>`).join(""); }
+function updateLockMsg(){
+  const f=failState(), wait=Math.ceil((f.until-Date.now())/1000);
+  $("#lockMsg").textContent = wait>0 ? `Too many tries. Wait ${wait}s` : "Enter your PIN";
+  if(wait>0) setTimeout(updateLockMsg,1000);
+}
+async function pinKey(k){
+  if(!lockOpen) return;
+  const c=lockCfg(); if(!c) return unlock();
+  if(failState().until>Date.now()) return;
+  if(k==="del"){ pinEntry=pinEntry.slice(0,-1); return drawDots(); }
+  if(!/^\d$/.test(k)||pinEntry.length>=c.len) return;
+  pinEntry+=k; drawDots();
+  if(pinEntry.length<c.len) return;
+  const tryPin=pinEntry;
+  if(await hashPin(tryPin,c.salt)===c.hash){ localStorage.removeItem("elop-lock-fails"); unlock(); }
+  else {
+    const f=failState(); f.n++; if(f.n>=5) f.until=Date.now()+Math.min(300,30*2**(f.n-5))*1000;
+    localStorage.setItem("elop-lock-fails",JSON.stringify(f));
+    pinEntry=""; const d=$("#lockDots"); d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake");
+    if(navigator.vibrate) navigator.vibrate(150); drawDots(); updateLockMsg();
+  }
+}
+function unlock(){ lockOpen=false; pinEntry=""; $("#lock").classList.add("hidden"); }
+$("#keypad").innerHTML=["1","2","3","4","5","6","7","8","9","","0","del"].map(k=>k?`<button data-k="${k}">${k==="del"?"⌫":k}</button>`:`<button class="blank" tabindex="-1"></button>`).join("");
+$("#keypad").addEventListener("click",e=>{ const b=e.target.closest("[data-k]"); if(b) pinKey(b.dataset.k); });
+document.addEventListener("keydown",e=>{ if(!lockOpen) return; if(/^\d$/.test(e.key)) pinKey(e.key); else if(e.key==="Backspace") pinKey("del"); });
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){ hiddenAt=Date.now(); return; }
+  const c=lockCfg(); if(c && hiddenAt && Date.now()-hiddenAt>=(c.mins||0)*60000) showLock();
+});
+$("#lockBtn").onclick=showLock;
+$("#forgotPin").onclick=()=>{
+  if(prompt("Forgot your PIN? The only way in is to ERASE all data on this device (students and check-ins). You can then restore from a backup or sync from another phone.\n\nType ERASE to continue.")!=="ERASE") return;
+  localStorage.removeItem(LS_KEY); localStorage.removeItem("elop-lock"); localStorage.removeItem("elop-lock-fails"); location.reload();
+};
+function pinForm(title,needOld,fn){
+  showModal({icon:"🔐",title,
+    html:`<div style="display:grid;gap:10px;text-align:left;margin-top:8px">
+      ${needOld?`<label class="f">Current PIN<input type="password" inputmode="numeric" autocomplete="off" id="pinOld" maxlength="6"></label>`:""}
+      ${fn.length>1?`<label class="f">New PIN (4–6 numbers)<input type="password" inputmode="numeric" autocomplete="off" id="pinNew" maxlength="6"></label>
+      <label class="f">Type it again<input type="password" inputmode="numeric" autocomplete="off" id="pinNew2" maxlength="6"></label>`:""}</div>`,
+    onShow:()=>($("#pinOld")||$("#pinNew")).focus(),
+    buttons:[{label:"Cancel"},{label:"Save",cls:"primary",
+      check:()=>{ const n=$("#pinNew"), n2=$("#pinNew2");
+        if(n){ if(!/^\d{4,6}$/.test(n.value)){ toast("PIN must be 4–6 numbers"); return false; }
+               if(n.value!==n2.value){ toast("The two PINs don't match"); return false; } }
+        if(needOld && !$("#pinOld").value){ toast("Enter your current PIN"); return false; }
+        pinForm._old=needOld?$("#pinOld").value:""; pinForm._new=n?n.value:""; },
+      fn:async()=>{ const c=lockCfg();
+        if(needOld && (await hashPin(pinForm._old,c.salt))!==c.hash){ toast("Current PIN is wrong"); return; }
+        fn(pinForm._old,pinForm._new); }}]});
+}
+async function savePin(pin){ const salt=uid()+uid(); const c=lockCfg(); setLockCfg({hash:await hashPin(pin,salt),salt,len:pin.length,mins:c?c.mins:1}); toast("PIN saved"); }
+function renderPinCard(){
+  const c=lockCfg(), body=$("#pinBody");
+  $("#lockBtn").classList.toggle("hidden",!c);
+  if(!pinSupported){ body.innerHTML=`<p class="warn">PIN lock needs the app opened from its secure https link (or installed from it).</p>`; return; }
+  if(!c){ body.innerHTML=`<p class="note">Ask for a PIN to open the app on this device. Good for shared phones and laptops.</p><button class="primary" id="pinSet">Set a PIN</button>`;
+    $("#pinSet").onclick=()=>pinForm("Set a PIN",false,(o,n)=>savePin(n)); return; }
+  body.innerHTML=`<p class="ok" style="margin-top:0">✓ PIN is on for this device</p>
+    <div class="seglabel">Lock again after the app is in the background for</div>
+    <div class="seg" id="pinMins">${[[0,"Right away"],[1,"1 min"],[5,"5 min"],[15,"15 min"]].map(([m,l])=>`<button data-m="${m}" class="${c.mins===m?"on":""}">${l}</button>`).join("")}</div>
+    <div class="row" style="margin-top:12px"><button id="pinLockNow">🔒 Lock now</button><button id="pinChange">Change PIN</button><button id="pinOff" class="link">Turn off PIN</button></div>
+    <p class="note">The PIN stops people from opening the app. For full protection, also keep a passcode on the phone itself.</p>`;
+  $("#pinMins").onclick=e=>{ const b=e.target.closest("[data-m]"); if(!b) return; setLockCfg({...lockCfg(),mins:+b.dataset.m}); toast("Saved"); };
+  $("#pinLockNow").onclick=showLock;
+  $("#pinChange").onclick=()=>pinForm("Change PIN",true,(o,n)=>savePin(n));
+  $("#pinOff").onclick=()=>pinForm("Turn off PIN",true,()=>{ setLockCfg(null); toast("PIN turned off"); });
+}
+
+/* ---------- Phone-to-phone sync with QR codes ----------
+   Sender: packs the data, squeezes it smaller (compression), splits it into parts,
+   and flips through one QR code per part. Receiver: scans with the camera, collects
+   every part, unpacks, and merges. Students are matched by name. */
+const SYNC_CHUNK=280, SYNC_MS=500;   // smaller codes scan much more reliably on phone cameras
+function b64enc(u8){ let s=""; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); }
+function b64dec(s){ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+async function packPayload(p){
+  const bytes=enc.encode(JSON.stringify(p));
+  if(typeof CompressionStream!=="undefined"){
+    try{ const z=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); return "z"+b64enc(z); }catch(e){}
+  }
+  return "j"+b64enc(bytes);
+}
+async function unpackPayload(str){
+  const bytes=b64dec(str.slice(1)); let json;
+  if(str[0]==="z") json=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  else if(str[0]==="j") json=new TextDecoder().decode(bytes);
+  else throw new Error("Unknown format");
+  return JSON.parse(json);
+}
+function chunkify(str){
+  const sid=Math.random().toString(36).slice(2,8).padEnd(6,"0"), n=Math.max(1,Math.ceil(str.length/SYNC_CHUNK));
+  return Array.from({length:n},(_,i)=>`EL1:${sid}:${i+1}:${n}:${str.slice(i*SYNC_CHUNK,(i+1)*SYNC_CHUNK)}`);
+}
+function makeAssembler(){
+  const sets={};
+  return text=>{
+    const m=/^EL1:([a-z0-9]{1,12}):(\d{1,4}):(\d{1,4}):([A-Za-z0-9+/=]*)$/.exec(String(text));
+    if(!m) return {bad:true};
+    const sid=m[1], i=+m[2], n=+m[3];
+    if(n<1||n>2000||i<1||i>n) return {bad:true};
+    const S=sets[sid]||(sets[sid]={n,parts:{}});
+    if(S.n!==n) return {bad:true};
+    const isNew=!(i in S.parts); S.parts[i]=m[4];
+    const got=Object.keys(S.parts).length;
+    return {sid,got,n,isNew,done:got===n?Array.from({length:n},(_,k)=>S.parts[k+1]).join(""):null};
+  };
+}
+function drawQR(canvas,text){
+  const q=qrcode(0,"M"); q.addData(text,"Byte"); q.make();
+  const n=q.getModuleCount(), size=canvas.width, cell=Math.floor(size/(n+8)), off=Math.floor((size-cell*n)/2), ctx=canvas.getContext("2d");
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,size,size); ctx.fillStyle="#000";
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) ctx.fillRect(off+c*cell,off+r*cell,cell,cell);
+}
+function syncPayload(kind){
+  const t=todayStr(), byId=studentMap();
+  const recs=Object.entries(db.days[t]||{}).map(([id,r])=>{ const s=byId.get(id); return s?[s.name,s.grade||"",s.slot||"",r]:null; }).filter(Boolean);
+  const p={v:1,kind,day:t,at:Date.now(),recs};
+  if(kind==="full"){
+    const clubName=new Map(db.clubs.map(c=>[c.id,c.name]));
+    p.students=db.students.map(s=>({name:s.name,grade:s.grade||"",slot:s.slot||"",guardian:s.guardian||"",phone:s.phone||"",notes:s.notes||"",active:s.active!==false,u:s.u||0,clubs:(s.clubs||[]).map(id=>clubName.get(id)).filter(Boolean)}));
+    p.clubs=db.clubs.map(c=>({name:c.name,type:c.type||"Club",leader:c.leader||"",where:c.where||"",cap:c.cap||null,grades:c.grades||[],days:c.days||[],u:c.u||0}));
+    p.slots=db.slots; p.reminders=db.reminders;
+  }
+  return p;
+}
+const HM=/^\d{2}:\d{2}$/, str=(v,n)=>String(v??"").slice(0,n);
+function cleanRec(r){
+  const o={}; if(!r||typeof r!=="object") return o;
+  if(HM.test(r.in)) o.in=r.in; if(HM.test(r.out)) o.out=r.out;
+  if(r.by) o.by=str(r.by,100); if(r.absent===true) o.absent=true;
+  if(typeof r.slot==="string" && db.slots.some(s=>s.id===r.slot)) o.slot=r.slot;
+  o.t=Number.isFinite(r.t)?r.t:0; return o;
+}
+// Merge rule: for each kid and each day, whichever device changed it most recently wins.
+function mergeSync(p){
+  if(!p||p.v!==1||!Array.isArray(p.recs)||!/^\d{4}-\d{2}-\d{2}$/.test(p.day)) throw new Error("Not an ELOP sync");
+  const res={added:0,updated:0,recs:0,clubs:0};
+  const validSlot=id=>db.slots.some(s=>s.id===id)?id:db.slots[0].id;
+  if(p.kind==="full"){
+    if(!db.students.length && Array.isArray(p.slots) && p.slots.length){ db.slots=p.slots.map(s=>({id:str(s.id,20),label:str(s.label,30),time:HM.test(s.time)?s.time:""})); if(p.reminders) db.reminders=Object.assign(db.reminders,p.reminders); }
+    for(const c of (p.clubs||[])){
+      if(!c||!c.name) continue;
+      const fields={name:str(c.name,60),type:c.type==="Sport"?"Sport":"Club",leader:str(c.leader,60),where:str(c.where,60),cap:Number.isFinite(c.cap)&&c.cap>0?c.cap:null,
+        grades:Array.isArray(c.grades)?c.grades.map(g=>str(g,4)):[],days:Array.isArray(c.days)?c.days.filter(d=>Number.isInteger(d)&&d>=0&&d<=6):[],u:Number(c.u)||0};
+      const local=db.clubs.find(x=>nameKey(x.name)===nameKey(c.name));
+      if(!local){ db.clubs.push({id:uid(),...fields}); res.clubs++; }
+      else if(fields.u>(local.u||0)) Object.assign(local,fields);
+    }
+    const clubId=new Map(db.clubs.map(c=>[nameKey(c.name),c.id]));
+    for(const s of (p.students||[])){
+      if(!s||!s.name) continue;
+      const fields={grade:str(s.grade,10),slot:validSlot(s.slot),guardian:str(s.guardian,80),phone:str(s.phone,30),notes:str(s.notes,200),active:s.active!==false,u:Number(s.u)||0,
+        clubs:(Array.isArray(s.clubs)?s.clubs:[]).map(n=>clubId.get(nameKey(n))).filter(Boolean)};
+      const local=studentByName(s.name);
+      if(!local){ db.students.push({id:uid(),name:str(s.name,80).trim(),...fields}); res.added++; }
+      else if(fields.u>(local.u||0)){ Object.assign(local,fields); res.updated++; }
+    }
+  }
+  const day=db.days[p.day]||(db.days[p.day]={});
+  for(const item of p.recs){
+    if(!Array.isArray(item)||!item[0]) continue;
+    const [name,grade,slot,r]=item;
+    let st=studentByName(name);
+    if(!st){ st={id:uid(),name:str(name,80).trim(),grade:str(grade,10),slot:validSlot(slot),guardian:"",phone:"",notes:"",clubs:[],active:true,u:0}; db.students.push(st); res.added++; }
+    const inc=cleanRec(r), cur=day[st.id];
+    if(!cur || inc.t>(cur.t||0)){ day[st.id]=inc; res.recs++; }
+  }
+  save(); renderAll(); return res;
+}
+let sendTimer=null;
+async function syncSend(kind){
+  const p=syncPayload(kind);
+  if(!p.recs.length && kind==="day") return toast("No check-ins today to send");
+  const frames=chunkify(await packPayload(p)); let i=0;
+  showModal({icon:"📲",title:kind==="full"?"Send everything":"Send today's check-ins",
+    html:`<p>On the other phone, go to <b>Settings → Sync → 📷 Receive</b> and point its camera at this code.</p>
+      <canvas id="qrCanvas" class="qr" width="640" height="640"></canvas><p id="qrPart" class="note"></p>
+      <p class="note">${p.recs.length} check-in record${p.recs.length===1?"":"s"}${p.students?` · ${p.students.length} students · ${p.clubs.length} clubs`:""}</p>`,
+    onShow:()=>{ const cv=$("#qrCanvas");
+      const step=()=>{ if(!document.body.contains(cv)) return clearInterval(sendTimer);
+        drawQR(cv,frames[i]); $("#qrPart").textContent=frames.length>1?`Code ${i+1} of ${frames.length} · it flips automatically`:"Hold steady";
+        i=(i+1)%frames.length; };
+      step(); clearInterval(sendTimer); if(frames.length>1) sendTimer=setInterval(step,SYNC_MS); },
+    onClose:()=>clearInterval(sendTimer),
+    buttons:[{label:"Save as file instead",fn:()=>download(`elop-sync-${p.day}.json`,JSON.stringify(p),"application/json")},{label:"Done",cls:"primary"}]});
+}
+let scanStream=null, scanTimer=null, rx=null;
+function stopScan(){ clearTimeout(scanTimer); if(scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream=null; } }
+function syncReceive(){
+  rx={asm:makeAssembler(),finished:false};
+  showModal({icon:"📷",title:"Receive from another phone",
+    html:`<p>On the other phone, tap <b>Send</b>. Point this camera at its code and hold steady.</p>
+      <div class="scanbox"><video id="scanVideo" playsinline muted autoplay></video></div>
+      <p id="scanStatus" class="note">Starting camera…</p><div class="em-prog"><div id="scanBar"></div></div>`,
+    onShow:async()=>{
+      const st=$("#scanStatus");
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ st.textContent="The camera isn't available here. Use “Open sync file” instead."; return; }
+      try{ scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}},audio:false}); }
+      catch(e){ st.textContent="Couldn't open the camera. Allow camera access in your settings, or use “Open sync file”."; return; }
+      const v=$("#scanVideo"); if(!v||!rx||rx.finished){ stopScan(); return; }
+      v.srcObject=scanStream; try{ await v.play(); }catch(e){}
+      st.textContent="Looking for a code…";
+      const cv=document.createElement("canvas"), ctx=cv.getContext("2d",{willReadFrequently:true});
+      const loop=()=>{
+        if(!scanStream||!rx||rx.finished) return;
+        if(v.readyState>=2 && v.videoWidth){
+          const sc=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)); cv.width=v.videoWidth*sc|0; cv.height=v.videoHeight*sc|0;
+          ctx.drawImage(v,0,0,cv.width,cv.height);
+          const img=ctx.getImageData(0,0,cv.width,cv.height), code=jsQR(img.data,img.width,img.height,{inversionAttempts:"dontInvert"});
+          if(code&&code.data) syncFeed(code.data);
+        }
+        scanTimer=setTimeout(loop,100);
+      };
+      loop();
+    },
+    onClose:()=>{ stopScan(); if(rx) rx.finished=true; },
+    buttons:[{label:"Cancel",cls:"primary"}]});
+}
+function syncFeed(text){                       // called with each QR code the camera reads
+  if(!rx||rx.finished) return;
+  const r=rx.asm(text), st=$("#scanStatus"), bar=$("#scanBar");
+  if(r.bad){ if(st) st.textContent="That isn't an ELOP sync code."; return; }
+  if(r.isNew && navigator.vibrate) navigator.vibrate(20);
+  if(st) st.textContent=r.done?"Got it! Saving…":`Got ${r.got} of ${r.n} codes · keep holding steady`;
+  if(bar) bar.style.width=(r.got/r.n*100)+"%";
+  if(r.done){ rx.finished=true; stopScan(); finishSync(r.done); }
+}
+async function finishSync(packed){
+  let res,p;
+  try{ p=await unpackPayload(packed); res=mergeSync(p); }
+  catch(e){ if(curModal) closeModal(); return showModal({icon:"⚠️",title:"Sync didn't work",html:"<p>The codes couldn't be read. Try again, holding the phones a little farther apart.</p>"}); }
+  if(curModal) closeModal(); showSyncResult(res);
+}
+function showSyncResult(res){
+  showModal({icon:"✅",title:"Synced",html:`<p>${res.recs} check-in record${res.recs===1?"":"s"} updated · ${res.added} student${res.added===1?"":"s"} added${res.updated?` · ${res.updated} updated`:""}${res.clubs?` · ${res.clubs} club${res.clubs===1?"":"s"} added`:""}</p>`});
+}
+$("#syncSendDay").onclick=()=>syncSend("day");
+$("#syncSendFull").onclick=()=>syncSend("full");
+$("#syncRecv").onclick=syncReceive;
+$("#syncFileBtn").onclick=()=>$("#syncFile").click();
+$("#syncFile").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{ showSyncResult(mergeSync(JSON.parse(await f.text()))); }
+  catch(err){ alert("That isn't an ELOP sync file."); }
+};
+
 /* ---------------- tabs ---------------- */
 function goTab(tab){
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
-  ["day","roster","clubs","data"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
+  ["day","roster","clubs","reports","data"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
   renderAll(); window.scrollTo(0,0);
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
-function renderAll(){ renderDay(); renderRoster(); renderClubs(); renderSlotEdit(); renderReminders(); }
+function renderAll(){ renderDay(); renderRoster(); renderClubs(); renderSlotEdit(); renderReminders(); renderReport(); renderPinCard(); renderDrills(); emBadge(); }
 $("#rangeFrom").value=shiftDay(todayStr(),-30); $("#rangeTo").value=todayStr();
 renderAll(); initFile(); tickTimers(); setInterval(tickTimers,15000); startupPopups();
+if(lockCfg()) showLock();
+if(db.emergency) emOpen();   // a roll call was still going when the app closed: reopen it
 
 /* ---------------- install as app / work offline ---------------- */
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){

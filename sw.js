@@ -1,8 +1,9 @@
 // Caches the app's own files so it opens with no internet. It never touches student data
 // (that lives in the browser's local storage on each device, not in any file here).
-const CACHE = "elop-checkin-v8";
+const CACHE = "elop-checkin-v9";
 const FILES = ["./", "index.html", "manifest.webmanifest",
-  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
+  "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
+  "vendor/qrcode.js", "vendor/jsQR.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

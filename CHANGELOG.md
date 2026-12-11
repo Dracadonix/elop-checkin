@@ -1,5 +1,13 @@
 # Patch notes
 
+## v1.4.0 (Dec 11, 2026)
+- 🚨 Emergency roll call: one tap pulls up everyone on site as a checklist, with a timer, call buttons, and a drill log
+- 🔐 PIN lock for opening the app on a device
+- 📋 Paste a list into the Roster from Sheets, Excel, Docs or a PDF
+- 📊 Reports tab: monthly attendance by student and day-by-day totals, with Excel export
+- 📲 Phone-to-phone sync by scanning QR codes, with no internet needed
+- Fixed: re-importing a roster without a Checkout column no longer resets everyone to Under 4:30
+
 ## v1.3.4 (Dec 11, 2026)
 - 🚌 Bus riders now count toward dinner
 

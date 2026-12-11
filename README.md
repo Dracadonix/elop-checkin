@@ -7,6 +7,14 @@ A free after-school (ELOP) check-in and pickup log that works on laptops and pho
 - **Clubs & sports**: set the grades and days for each one, assign students one at a time or a whole grade at once, then filter the Today view to one club
 - Import a roster from Excel (.xlsx) or CSV (read on the device, never uploaded), export daily or date-range logs to Excel, print a daily sheet
 
+- 🚨 **Emergency roll call**: one tap lists everyone on site as a checklist, with a timer and a drill log
+- 🔐 **PIN lock** for each device
+- 📊 **Monthly reports**: attendance, hours, late pickups and dinners per student, plus daily totals
+- 📲 **Phone-to-phone sync** by QR code, with no internet
+- 📋 **Paste a list** from Sheets, Excel, Docs or a PDF
+
+New to code? See **[CODE-GUIDE.md](CODE-GUIDE.md)**.
+
 ## Privacy: student data stays on the device
 
 This repo only holds the app's code. Student names, check-ins and clubs are saved **inside the browser on each device** and are never uploaded anywhere. The page's security policy (`connect-src 'none'`) blocks it from sending data over the network.
