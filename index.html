@@ -16,103 +16,156 @@
 <title>ELOP Check-In / Check-Out</title>
 <style>
   :root{
-    --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#667085; --line:#e3e6eb;
-    --blue:#2457d6; --green:#1a7f4b; --greenbg:#e7f6ee; --amber:#b25e00; --amberbg:#fff3e0;
-    --red:#c0352b; --redbg:#fdecea; --gray:#eef0f3;
+    --blue:#1B4FD8; --blue-d:#0F3BAF; --navy:#0B2A78; --blue-l:#E8EEFD; --blue-ll:#F3F6FE;
+    --bg:#F2F5FB; --card:#fff; --ink:#0F1B3D; --muted:#5E6B8A; --line:#E2E7F2;
+    --green:#0E8A55; --greenbg:#E3F6EC; --amber:#B25E00; --amberbg:#FFF2DE;
+    --red:#C92A2A; --redbg:#FFE9E9; --gray:#EEF1F7;
+    --shadow:0 1px 2px rgba(15,27,61,.05),0 6px 20px rgba(15,27,61,.07);
+    --r:16px;
   }
   *{box-sizing:border-box}
-  body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:sticky;top:0;z-index:5}
-  h1{font-size:19px;margin:0 12px 0 0}
-  .lock{font-size:12px;color:var(--green);background:var(--greenbg);padding:3px 8px;border-radius:999px}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;font:15px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  /* header */
+  header{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-d) 60%,var(--navy) 100%);color:#fff;padding:14px 22px;padding-top:max(14px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:14px;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 4px 18px rgba(11,42,120,.25)}
+  .brand{display:flex;gap:12px;align-items:center;min-width:0}
+  .logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+  h1{font-size:19px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+  .hsub{font-size:12px;opacity:.85;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .lock{white-space:nowrap}
+  .timerpill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+  .timerpill.soon{background:#FFD43B;color:var(--navy);border-color:#FFD43B}
   .spacer{flex:1}
-  button,select,input{font:inherit}
-  button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
-  button:hover{background:var(--gray)}
-  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
-  button.primary:hover{filter:brightness(1.08)}
-  button.go{background:var(--green);border-color:var(--green);color:#fff}
-  button.small{padding:3px 9px;font-size:13px}
-  button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:2px 4px}
-  input[type=text],input[type=date],input[type=time],select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
-  nav{display:flex;gap:4px}
-  nav button{border:none;background:none;font-weight:600;color:var(--muted);padding:8px 12px}
-  nav button.on{color:var(--blue);background:#e8eefc}
-  main{padding:16px 20px;max-width:1200px;margin:0 auto}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  nav{display:flex;gap:4px;background:rgba(255,255,255,.1);padding:4px;border-radius:12px}
+  nav button{border:none;background:none;color:rgba(255,255,255,.8);font-weight:600;padding:7px 14px;border-radius:9px;display:flex;gap:6px;align-items:center;min-height:0}
+  nav button:hover{background:rgba(255,255,255,.12)}
+  nav button.on{background:#fff;color:var(--blue)}
+  nav .ni{font-size:15px}
+  #saveState{font-size:12px;opacity:.75;color:#fff}
+  /* controls */
+  button,select,input{font:inherit;color:inherit}
+  button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;cursor:pointer;font-weight:600;transition:transform .05s,background .15s}
+  button:hover{background:var(--blue-ll)}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.5;cursor:default}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(27,79,216,.3)}
+  button.primary:hover{background:var(--blue-d)}
+  button.go{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 2px 6px rgba(14,138,85,.25)}
+  button.go:hover{filter:brightness(1.07)}
+  button.small{padding:5px 12px;font-size:13px}
+  button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:2px 6px;box-shadow:none}
+  input[type=text],input[type=date],input[type=time],select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;outline:none}
+  input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+  input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+  /* layout */
+  main{padding:18px 22px 40px;max-width:1200px;margin:0 auto}
+  .card{background:var(--card);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{font-size:16px}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .stats{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:#fff;cursor:pointer;text-align:left}
-  .chip b{display:block;font-size:20px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:#fff;cursor:pointer;text-align:left;min-width:110px;font-weight:400}
+  .chip b{display:block;font-size:22px;line-height:1.1;color:var(--ink)}
   .chip span{font-size:12px;color:var(--muted)}
-  .chip.on{border-color:var(--blue);box-shadow:0 0 0 2px #c9d7fa}
-  .group h2{font-size:16px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
-  .group h2 small{color:var(--muted);font-weight:500}
+  .chip.hero{background:var(--blue);border-color:var(--blue)} .chip.hero b,.chip.hero span{color:#fff}
+  .chip.on{outline:3px solid var(--blue-l);border-color:var(--blue)}
+  .chip.hero.on{outline-color:#B9CBFA}
+  /* group cards */
+  .group{border-top:5px solid var(--gc,var(--blue));padding-top:14px}
+  .group h2{margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .group h2 .gname{background:var(--gc,var(--blue));color:#fff;border-radius:8px;padding:3px 10px;font-size:15px}
+  .group h2 small{color:var(--muted);font-weight:500;font-size:13px}
   table{width:100%;border-collapse:collapse}
-  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
-  td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
   tr:last-child td{border-bottom:none}
-  .name{font-weight:600}
+  tbody tr:hover td{background:var(--blue-ll)}
+  .name{font-weight:700}
   .sub{font-size:12px;color:var(--muted)}
-  .badge{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .badge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
   .b-here{background:var(--greenbg);color:var(--green)}
   .b-out{background:var(--gray);color:var(--muted)}
-  .b-none{background:#fff;border:1px dashed var(--line);color:var(--muted)}
+  .b-none{background:var(--blue-ll);color:var(--blue)}
   .b-late{background:var(--redbg);color:var(--red)}
   .b-abs{background:var(--amberbg);color:var(--amber)}
-  tr.out td{opacity:.6}
-  tr.overdue td{background:var(--redbg)}
-  td input[type=time]{width:115px;padding:3px 6px}
-  td input[type=text]{width:140px;padding:3px 6px}
-  td select{padding:3px 6px}
-  .empty{color:var(--muted);padding:10px 8px}
+  tr.out td{opacity:.55}
+  tr.overdue td,tr.overdue:hover td{background:var(--redbg)}
+  td input[type=time]{width:120px;padding:4px 8px}
+  td input[type=text]{width:150px;padding:4px 8px}
+  td select{padding:4px 8px}
+  .empty{color:var(--muted);padding:12px 8px;text-align:center}
   .hidden{display:none!important}
   .note{font-size:13px;color:var(--muted)}
-  .warn{background:var(--amberbg);color:var(--amber);border-radius:8px;padding:8px 12px;font-size:14px}
-  .ok{background:var(--greenbg);color:var(--green);border-radius:8px;padding:8px 12px;font-size:14px}
-  label.f{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
-  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2430;color:#fff;padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
-  #toast.show{opacity:.95}
+  .warn{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:10px 14px;font-size:14px}
+  .ok{background:var(--greenbg);color:var(--green);border-radius:12px;padding:10px 14px;font-size:14px}
+  label.f{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px;font-weight:600}
+  .pill-check{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:#fff;font-size:14px;cursor:pointer}
+  .pill-check:has(input:checked){background:var(--blue-l);border-color:var(--blue);color:var(--blue-d)}
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:all .2s;pointer-events:none;z-index:60;font-weight:600;box-shadow:var(--shadow)}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+  footer.foot{text-align:center;font-size:12px;color:var(--muted);padding:6px 16px 28px}
+  footer.foot button{font-size:12px}
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(11,22,52,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;z-index:50;padding:18px;animation:fade .15s}
+  .mbox{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:26px 24px 20px;box-shadow:0 20px 60px rgba(11,22,52,.35);text-align:center;max-height:85vh;overflow:auto;animation:pop .18s}
+  .micon{width:64px;height:64px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;font-size:32px;background:var(--blue-l)}
+  .mbox h2{margin:0 0 8px;font-size:20px}
+  .mbox p{margin:6px 0;color:var(--muted)}
+  .mbox ul{text-align:left;margin:10px 0;padding-left:20px}
+  .mbox li{margin:4px 0}
+  .mbtns{justify-content:center;margin-top:18px}
+  .mbtns button{min-width:120px;padding:10px 18px}
+  .namechips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+  .namechips span{background:var(--redbg);color:var(--red);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+  .vtag{display:inline-block;background:var(--blue-l);color:var(--blue-d);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+  @keyframes fade{from{opacity:0}} @keyframes pop{from{transform:scale(.94);opacity:0}}
   .printonly{display:none}
   /* ---------- phone layout ---------- */
   @media (max-width:720px){
     body{font-size:16px}
-    header{padding:10px 12px calc(8px) 12px;padding-top:max(10px,env(safe-area-inset-top));gap:8px}
-    h1{font-size:17px;flex:1}
-    .lock{font-size:11px}
-    nav{order:3;width:100%;justify-content:space-between}
-    nav button{flex:1;padding:8px 4px}
+    header{padding:12px 14px;gap:10px}
+    h1{font-size:17px}
+    .brand{flex:1}
+    .timerpill{order:2;width:100%;text-align:center}
     #saveState{display:none}
-    main{padding:10px 10px calc(20px + env(safe-area-inset-bottom))}
-    .card{padding:12px;border-radius:10px}
+    nav{position:fixed;left:0;right:0;bottom:0;border-radius:0;background:#fff;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(15,27,61,.12);justify-content:space-around;z-index:30}
+    nav button{flex-direction:column;gap:2px;color:var(--muted);font-size:11px;padding:6px 4px;flex:1}
+    nav button.on{background:var(--blue-l);color:var(--blue)}
+    nav .ni{font-size:20px}
+    main{padding:12px 12px calc(90px + env(safe-area-inset-bottom))}
+    footer.foot{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+    .card{padding:14px;border-radius:14px}
     #search{width:100%!important;order:9}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-    .chip{padding:6px 8px}.chip b{font-size:18px}
-    button{min-height:40px}
-    button.small{min-height:38px;padding:6px 14px;font-size:15px}
-    /* tables become stacked cards */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .chip{padding:8px 10px;min-width:0}.chip b{font-size:20px}
+    button{min-height:42px}
+    button.small{min-height:40px;padding:6px 14px;font-size:15px}
     table,thead,tbody,tr,td{display:block;width:100%}
     thead{display:none}
-    tr{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+    tr{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
     tr:last-child{border-bottom:none}
+    tbody tr:hover td{background:none}
     td{border:none;padding:0}
-    td[data-label]::before{content:attr(data-label);display:block;font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+    tr.overdue{background:var(--redbg);border-radius:12px;padding:12px;margin:4px 0}
+    tr.overdue td{background:none}
+    td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;margin-bottom:2px}
     td.c-name{grid-column:1/2}
     td.c-status{grid-column:2/3;text-align:right}
     td.c-act{grid-column:1/-1;display:flex;gap:8px}
     td.c-act button{flex:1}
     td.c-act button.link{flex:0 0 auto}
-    td input[type=time],td input[type=text],td select{width:100%!important;padding:7px 8px}
+    td input[type=time],td input[type=text],td select{width:100%!important;padding:8px 10px}
     #rosterBody td{grid-column:auto}
     #rosterBody td:first-child{grid-column:1/-1}
     label.f{flex:1 1 140px}
     label.f input,label.f select{width:100%!important}
+    #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   }
   @media print{
-    header,nav,.noprint,#toast{display:none!important}
+    header,nav,.noprint,#toast,.modal,footer{display:none!important}
     body{background:#fff;font-size:12px}
     main{padding:0;max-width:none}
-    .card{border:none;padding:0;margin-bottom:10px}
+    .card{box-shadow:none;padding:0;margin-bottom:10px}
+    .group{border-top:2px solid #000}
     .printonly{display:block}
     tr.overdue td{background:none}
     input,select{border:none!important;padding:0!important;appearance:none;-webkit-appearance:none}
@@ -122,16 +175,21 @@
 </head>
 <body>
 <header>
-  <h1>ELOP Check-In / Check-Out</h1>
-  <span class="lock" title="This page is blocked from using the internet. Data stays on this computer.">🔒 Offline only</span>
-  <nav>
-    <button data-tab="day" class="on">Today</button>
-    <button data-tab="roster">Roster</button>
-    <button data-tab="clubs">Clubs</button>
-    <button data-tab="data">Data &amp; Backup</button>
-  </nav>
+  <div class="brand">
+    <div class="logo">✓</div>
+    <div><h1>ELOP Check-In</h1>
+      <div class="hsub"><span id="clock"></span><span>·</span><span class="lock" title="This app can't send data over the internet">🔒 Data stays on this device</span></div>
+    </div>
+  </div>
+  <div id="nextTimer" class="timerpill" title="Tap to see reminder settings"></div>
   <div class="spacer"></div>
-  <span id="saveState" class="note"></span>
+  <nav>
+    <button data-tab="day" class="on"><span class="ni">📋</span><span>Today</span></button>
+    <button data-tab="roster"><span class="ni">👥</span><span>Roster</span></button>
+    <button data-tab="clubs"><span class="ni">🏅</span><span>Clubs</span></button>
+    <button data-tab="data"><span class="ni">⚙️</span><span>Settings</span></button>
+  </nav>
+  <span id="saveState"></span>
 </header>
 
 <main>
@@ -237,6 +295,18 @@
     </div>
     <p class="note">CSV files open in Excel or Google Sheets. Backups are .json files that only this page reads.</p>
   </div>
+  <div class="card" id="remCard">
+    <h2 style="margin-top:0">⏰ Reminders</h2>
+    <p class="note">A pop-up and chime go off at check-in time and at each pickup time (weekdays), listing who's still here. The app has to be open for reminders to go off.</p>
+    <div class="row">
+      <label class="pill-check"><input type="checkbox" id="remOn"> Reminders on</label>
+      <label class="pill-check"><input type="checkbox" id="remSound"> Sound</label>
+      <label class="f">Check-in reminder<input type="time" id="remCheckin"></label>
+      <button id="remNotify" style="align-self:flex-end">Allow phone notifications</button>
+      <button id="remTest" style="align-self:flex-end">Test a reminder</button>
+    </div>
+    <p class="note" style="margin-bottom:0">Pickup reminders use the times in Checkout groups below (4:30, 5:00, 5:30, 6:00).</p>
+  </div>
   <div class="card">
     <h2 style="margin-top:0;font-size:16px">Checkout groups</h2>
     <p class="note">Students still here after their group's time get flagged red. Bus has no time limit.</p>
@@ -248,6 +318,10 @@
   </div>
 </section>
 </main>
+<footer class="foot">Independent tool · Not affiliated with HUSD · Student data stays on this device · <button class="link" id="openNotes"></button></footer>
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="mbox"><div class="micon" id="mIcon"></div><h2 id="mTitle"></h2><div id="mBody"></div><div class="row mbtns" id="mBtns"></div></div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -267,12 +341,12 @@ let filterSlot = null;
 let fileHandle = null;
 let fileOk = false;
 
-function blank(){ return {version:1, slots:structuredClone(DEFAULT_SLOTS), students:[], days:{}, clubs:[]}; }
+function blank(){ return {version:1, reminders:{on:true,sound:true,checkin:"15:30"}, slots:structuredClone(DEFAULT_SLOTS), students:[], days:{}, clubs:[]}; }
 function load(){
   try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if(d && d.students) return fixup(d); }catch(e){}
   return blank();
 }
-function fixup(d){ if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
+function fixup(d){ d.reminders=Object.assign({on:true,sound:true,checkin:"15:30"},d.reminders||{});  if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
 
 /* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
@@ -388,7 +462,7 @@ function renderDay(){
   studs.forEach(st=>{ const r=dayRec(curDay,st.id,false), k=statusOf(r), sl=slotFor(st,curDay);
     if(k==="here")here++; else if(k==="out")out++; else if(k==="absent")abs++; else none++;
     if(per[sl]){ if(k!=="absent") per[sl].total++; if(k==="here") per[sl].here++; } });
-  let h=`<button class="chip ${filterSlot===null?"on":""}" data-f=""><b>${here}</b><span>Still here (all)</span></button>
+  let h=`<button class="chip hero ${filterSlot===null?"on":""}" data-f=""><b>${here}</b><span>Still here (all)</span></button>
          <div class="chip" style="cursor:default"><b>${out}</b><span>Checked out</span></div>
          <div class="chip" style="cursor:default"><b>${none}</b><span>Not checked in</span></div>
          <div class="chip" style="cursor:default"><b>${abs}</b><span>Absent</span></div>`;
@@ -407,7 +481,7 @@ function renderDay(){
     const order={here:0,none:1,out:2,absent:3};
     list.sort((a,b)=>order[statusOf(dayRec(curDay,a.id,false))]-order[statusOf(dayRec(curDay,b.id,false))] || a.name.localeCompare(b.name));
     const hereN=list.filter(st=>statusOf(dayRec(curDay,st.id,false))==="here").length;
-    out_+=`<div class="card group"><h2>${esc(s.label)} <small>${s.time?"pickup by "+fmt12(s.time)+" · ":""}${hereN} still here · ${list.length} total</small></h2>`;
+    out_+=`<div class="card group" style="--gc:${GROUP_COLORS[db.slots.indexOf(s)%GROUP_COLORS.length]}"><h2><span class="gname">${esc(s.label)}</span> <small>${s.time?"pickup by "+fmt12(s.time)+" · ":""}${hereN} still here · ${list.length} total</small></h2>`;
     if(!list.length){ out_+=`<div class="empty">No students in this group.</div></div>`; return; }
     out_+=`<table><thead><tr><th>Student</th><th>Status</th><th>Check in</th><th>Check out</th><th>Picked up by</th><th>Group today</th><th class="noprint"></th></tr></thead><tbody>`;
     list.forEach(st=>{
@@ -559,7 +633,7 @@ function renderSlotEdit(){
     <label class="f">Name<input type="text" data-si="${i}" data-k="label" value="${esc(s.label)}" style="width:130px"></label>
     <label class="f">Must be picked up by<input type="time" data-si="${i}" data-k="time" value="${s.time}"></label></div>`).join("");
 }
-$("#slotEdit").addEventListener("change",e=>{ const i=e.target.dataset.si; if(i==null) return; db.slots[i][e.target.dataset.k]=e.target.value.trim(); save(); toast("Saved"); });
+$("#slotEdit").addEventListener("change",e=>{ const i=e.target.dataset.si; if(i==null) return; db.slots[i][e.target.dataset.k]=e.target.value.trim(); save(); tickTimers(); toast("Saved"); });
 
 function recordsCsv(days){
   const lines=[["Date","Student","Grade","Checkout group","Status","Check in","Check out","Picked up by","Late pickup"].join(",")];
@@ -703,15 +777,134 @@ $("#clubList").addEventListener("change",e=>{
   save(); renderClubs();
 });
 
+
+/* ---------------- version & patch notes ---------------- */
+const APP_VERSION = "1.1.0";
+const PATCH_NOTES = [
+  {v:"1.1.0", date:"Dec 11, 2026", notes:[
+    "⏰ Reminders at 3:30 check-in and at the 4:30, 5:00, 5:30 and 6:00 pickups, with a pop-up listing who's still here",
+    "⏱️ Countdown to the next reminder at the top of the screen",
+    "🎨 New royal blue look, color-coded pickup groups, and a bottom tab bar on phones",
+    "ℹ️ Notice that this app is not affiliated with HUSD",
+    "📝 Patch notes (you're reading them!)"]},
+  {v:"1.0.0", date:"Dec 11, 2026", notes:[
+    "Check-in / check-out with pickup groups: Under 4:30, 5:00, 5:30, 6:00, Bus",
+    "Clubs & sports: assign students by grade",
+    "Works offline and installs on phones and laptops",
+    "Roster CSV import, Excel export, print sheet, backups"]}
+];
+const GROUP_COLORS=["#0CA678","#1B4FD8","#7048E8","#E8590C","#F59F00","#D6336C"];
+
+/* ---------------- modal ---------------- */
+const modalQueue=[]; let modalOpen=false;
+function showModal(m){ modalQueue.push(m); if(!modalOpen) nextModal(); }
+function nextModal(){
+  const m=modalQueue.shift(); if(!m){ modalOpen=false; $("#modal").classList.add("hidden"); return; }
+  modalOpen=true;
+  $("#mIcon").textContent=m.icon||"ℹ️"; $("#mTitle").textContent=m.title; $("#mBody").innerHTML=m.html||"";
+  $("#mBtns").innerHTML=""; (m.buttons||[{label:"OK",cls:"primary"}]).forEach(b=>{
+    const el=document.createElement("button"); el.textContent=b.label; if(b.cls) el.className=b.cls;
+    el.onclick=()=>{ nextModal(); b.fn&&b.fn(); }; $("#mBtns").appendChild(el); });
+  $("#modal").classList.remove("hidden"); $("#mBtns button:last-child")?.focus();
+}
+
+function showPatchNotes(only){
+  const list = only ? PATCH_NOTES.filter(p=>p.v===only) : PATCH_NOTES;
+  showModal({icon:"📝", title: only ? `What's new in v${only}` : "Patch notes",
+    html: list.map(p=>`<div style="text-align:left;margin-top:10px"><span class="vtag">v${p.v}</span> <span class="note">${p.date}</span><ul>${p.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul></div>`).join(""),
+    buttons: only ? [{label:"All notes",fn:()=>showPatchNotes()},{label:"Nice",cls:"primary"}] : [{label:"Close",cls:"primary"}]});
+}
+$("#openNotes").textContent="v"+APP_VERSION+" · Patch notes";
+$("#openNotes").onclick=()=>showPatchNotes();
+
+function startupPopups(){
+  const t=todayStr();
+  if(localStorage.getItem("elop-disclaimer")!==t){
+    showModal({icon:"🏫", title:"Heads up",
+      html:`<p><b>This app is not affiliated with, endorsed by, or supported by HUSD.</b> It's an independent tool made to help ELOP staff.</p>
+            <p>Student info stays only on this device. Follow your site's rules for handling student records.</p>`,
+      buttons:[{label:"Got it",cls:"primary",fn:()=>localStorage.setItem("elop-disclaimer",t)}]});
+  }
+  const seen=localStorage.getItem("elop-version");
+  if(seen!==APP_VERSION){ if(seen) showPatchNotes(APP_VERSION); localStorage.setItem("elop-version",APP_VERSION); }
+}
+
+/* ---------------- reminders / timers ---------------- */
+function hmToMin(hm){ const [h,m]=hm.split(":").map(Number); return h*60+m; }
+function checkpoints(){
+  const cps=[];
+  if(db.reminders.checkin) cps.push({id:"checkin",time:db.reminders.checkin,label:"Check-in time"});
+  db.slots.forEach(s=>{ if(s.time) cps.push({id:"slot-"+s.id,time:s.time,label:`${s.label} pickup`,slot:s.id}); });
+  return cps.sort((a,b)=>a.time.localeCompare(b.time));
+}
+function isSchoolDay(){ const d=new Date().getDay(); return d>=1&&d<=5; }
+function stillHereAt(cp){
+  const t=todayStr();
+  if(cp.id==="checkin") return activeStudents().filter(st=>statusOf(dayRec(t,st.id,false))==="none");
+  return activeStudents().filter(st=>{ const s=slotById(slotFor(st,t)); return s.time && s.time<=cp.time && statusOf(dayRec(t,st.id,false))==="here"; });
+}
+let audioCtx=null;
+document.addEventListener("pointerdown",()=>{ try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); audioCtx.resume(); }catch(e){} },{once:false,passive:true});
+function chime(){
+  if(!db.reminders.sound||!audioCtx) return;
+  try{ [0,0.22,0.44].forEach((d,i)=>{ const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type="sine"; o.frequency.value=[784,988,1175][i]; o.connect(g); g.connect(audioCtx.destination);
+      const t=audioCtx.currentTime+d; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.02); g.gain.exponentialRampToValueAtTime(.001,t+.6);
+      o.start(t); o.stop(t+.65); }); }catch(e){}
+}
+function fireReminder(cp,test){
+  const list=stillHereAt(cp), isIn=cp.id==="checkin";
+  chime(); if(navigator.vibrate) navigator.vibrate([200,100,200]);
+  const title=`${fmt12(cp.time)} · ${cp.label}`;
+  const msg = isIn ? (list.length?`${list.length} student${list.length>1?"s":""} not checked in yet:`:"Everyone is checked in or marked absent 🎉")
+                   : (list.length?`${list.length} student${list.length>1?"s":""} still here past pickup:`:"Everyone in this group has been picked up 🎉");
+  if(document.hidden && "Notification" in window && Notification.permission==="granted"){
+    navigator.serviceWorker?.getRegistration().then(r=>r&&r.showNotification("ELOP · "+title,{body:msg.replace(":",""),tag:cp.id,icon:"icons/icon-192.png"})).catch(()=>{});
+  }
+  showModal({icon:isIn?"📋":"⏰", title:(test?"Test · ":"")+title,
+    html:`<p>${msg}</p>${list.length?`<div class="namechips">${list.slice(0,40).map(s=>`<span>${esc(s.name)}</span>`).join("")}${list.length>40?`<span>+${list.length-40} more</span>`:""}</div>`:""}`,
+    buttons:[...(list.length?[{label:"Show them",fn:()=>{ curDay=todayStr(); filterSlot=cp.slot||null; $("#search").value=""; $("#clubFilter").value=""; goTab("day"); }}]:[]),{label:"OK",cls:"primary"}]});
+}
+function tickTimers(){
+  const now=nowHM(), t=todayStr();
+  $("#clock").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+fmt12(now);
+  const cps=checkpoints(), pill=$("#nextTimer");
+  const next=isSchoolDay()&&db.reminders.on ? cps.find(c=>c.time>now) : null;
+  if(!db.reminders.on){ pill.textContent="🔕 Reminders off"; pill.classList.remove("soon"); }
+  else if(!next){ pill.textContent= isSchoolDay()?"✅ Done for today":"🌤️ No reminders today"; pill.classList.remove("soon"); }
+  else { const mins=hmToMin(next.time)-hmToMin(now);
+    pill.textContent = `⏰ ${next.label} ` + (mins<=60 ? `in ${mins} min` : `at ${fmt12(next.time)}`);
+    pill.classList.toggle("soon",mins<=10); }
+  if(!db.reminders.on||!isSchoolDay()) return;
+  let fired={}; try{ fired=JSON.parse(localStorage.getItem("elop-fired"))||{}; }catch(e){}
+  if(fired.day!==t) fired={day:t,ids:[]};
+  cps.forEach(cp=>{ const late=hmToMin(now)-hmToMin(cp.time);
+    if(late>=0 && late<=20 && !fired.ids.includes(cp.id)){ fired.ids.push(cp.id); fireReminder(cp); } });
+  localStorage.setItem("elop-fired",JSON.stringify(fired));
+}
+$("#nextTimer").onclick=()=>{ goTab("data"); $("#remCard").scrollIntoView({behavior:"smooth"}); };
+function renderReminders(){
+  $("#remOn").checked=db.reminders.on; $("#remSound").checked=db.reminders.sound; $("#remCheckin").value=db.reminders.checkin||"";
+  const nb=$("#remNotify");
+  if(!("Notification" in window)){ nb.classList.add("hidden"); }
+  else if(Notification.permission==="granted"){ nb.textContent="✓ Notifications allowed"; nb.disabled=true; }
+}
+$("#remOn").onchange=e=>{ db.reminders.on=e.target.checked; save(); tickTimers(); };
+$("#remSound").onchange=e=>{ db.reminders.sound=e.target.checked; save(); };
+$("#remCheckin").onchange=e=>{ db.reminders.checkin=e.target.value; save(); tickTimers(); };
+$("#remNotify").onclick=()=>Notification.requestPermission().then(renderReminders);
+$("#remTest").onclick=()=>{ const cps=checkpoints(); fireReminder(cps.find(c=>c.time>nowHM())||cps[cps.length-1],true); };
+
 /* ---------------- tabs ---------------- */
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
-  ["day","roster","clubs","data"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
-  renderAll();
-});
-function renderAll(){ renderDay(); renderRoster(); renderClubs(); renderSlotEdit(); }
+function goTab(tab){
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
+  ["day","roster","clubs","data"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
+  renderAll(); window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>goTab(b.dataset.tab));
+function renderAll(){ renderDay(); renderRoster(); renderClubs(); renderSlotEdit(); renderReminders(); }
 $("#rangeFrom").value=shiftDay(todayStr(),-30); $("#rangeTo").value=todayStr();
-renderAll(); initFile();
+renderAll(); initFile(); tickTimers(); setInterval(tickTimers,15000); startupPopups();
 
 /* ---------------- install as app / work offline ---------------- */
 if("serviceWorker" in navigator && location.protocol.startsWith("http")){

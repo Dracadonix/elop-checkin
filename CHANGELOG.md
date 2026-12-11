@@ -1,0 +1,14 @@
+# Patch notes
+
+## v1.1.0 (Dec 11, 2026)
+- ⏰ Reminders at 3:30 check-in and at the 4:30, 5:00, 5:30 and 6:00 pickups, with a pop-up and chime listing who's still here
+- ⏱️ Countdown to the next reminder at the top of the screen
+- 🎨 New royal blue look, color-coded pickup groups, and a bottom tab bar on phones
+- ℹ️ Daily notice that this app is not affiliated with HUSD
+- 📝 In-app patch notes (footer → "Patch notes")
+
+## v1.0.0 (Dec 11, 2026)
+- Check-in / check-out with pickup groups: Under 4:30, 5:00, 5:30, 6:00, Bus
+- Clubs & sports: assign students by grade
+- Works offline and installs on phones and laptops
+- Roster CSV import, Excel export, print sheet, backups

@@ -33,3 +33,12 @@ After that, it opens from the home screen or app list with no internet. It updat
 3. After a minute, the site is live at `https://<your-username>.github.io/<repo-name>/`.
 
 When you change the app, bump `CACHE` in `sw.js` (e.g. `v1` → `v2`) so installed copies pick up the update.
+
+## Releasing an update
+
+1. Make your changes.
+2. In `index.html`, bump `APP_VERSION` and add an entry at the top of `PATCH_NOTES`. Everyone sees a "What's new" pop-up the next time they open the app.
+3. Add the same notes to `CHANGELOG.md`.
+4. Bump `CACHE` in `sw.js` (e.g. `v2` → `v3`) so installed copies download the new version.
+
+> Not affiliated with, endorsed by, or supported by HUSD.
