@@ -1,5 +1,9 @@
 # Patch notes
 
+## v1.2.0 (Dec 11, 2026)
+- 📊 Import rosters straight from Excel (.xlsx), read right on the device with nothing uploaded
+- Excel time cells (like 5:30 PM) are recognized for the checkout group
+
 ## v1.1.0 (Dec 11, 2026)
 - ⏰ Reminders at 3:30 check-in and at the 4:30, 5:00, 5:30 and 6:00 pickups, with a pop-up and chime listing who's still here
 - ⏱️ Countdown to the next reminder at the top of the screen

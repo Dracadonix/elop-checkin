@@ -5,7 +5,7 @@ A free after-school (ELOP) check-in and pickup log that works on laptops and pho
 - Check-in and check-out with one tap, with times recorded automatically
 - Pickup groups: **Under 4:30, 5:00, 5:30, 6:00, Bus**. Kids still there after their group's time turn red
 - **Clubs & sports**: set the grades and days for each one, assign students one at a time or a whole grade at once, then filter the Today view to one club
-- Import a roster from CSV, export daily or date-range logs to Excel, print a daily sheet
+- Import a roster from Excel (.xlsx) or CSV (read on the device, never uploaded), export daily or date-range logs to Excel, print a daily sheet
 
 ## Privacy: student data stays on the device
 
