@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Privacy lock: the page can load its own app files, but connect-src 'none' blocks it from
+     SENDING data anywhere (no fetch, no XHR, no websockets). Student data never leaves the device. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2457d6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ELOP Check-In">
+<title>ELOP Check-In / Check-Out</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#667085; --line:#e3e6eb;
+    --blue:#2457d6; --green:#1a7f4b; --greenbg:#e7f6ee; --amber:#b25e00; --amberbg:#fff3e0;
+    --red:#c0352b; --redbg:#fdecea; --gray:#eef0f3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;position:sticky;top:0;z-index:5}
+  h1{font-size:19px;margin:0 12px 0 0}
+  .lock{font-size:12px;color:var(--green);background:var(--greenbg);padding:3px 8px;border-radius:999px}
+  .spacer{flex:1}
+  button,select,input{font:inherit}
+  button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}
+  button:hover{background:var(--gray)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  button.primary:hover{filter:brightness(1.08)}
+  button.go{background:var(--green);border-color:var(--green);color:#fff}
+  button.small{padding:3px 9px;font-size:13px}
+  button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:2px 4px}
+  input[type=text],input[type=date],input[type=time],select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff}
+  nav{display:flex;gap:4px}
+  nav button{border:none;background:none;font-weight:600;color:var(--muted);padding:8px 12px}
+  nav button.on{color:var(--blue);background:#e8eefc}
+  main{padding:16px 20px;max-width:1200px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .stats{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:#fff;cursor:pointer;text-align:left}
+  .chip b{display:block;font-size:20px}
+  .chip span{font-size:12px;color:var(--muted)}
+  .chip.on{border-color:var(--blue);box-shadow:0 0 0 2px #c9d7fa}
+  .group h2{font-size:16px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+  .group h2 small{color:var(--muted);font-weight:500}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+  td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  .name{font-weight:600}
+  .sub{font-size:12px;color:var(--muted)}
+  .badge{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .b-here{background:var(--greenbg);color:var(--green)}
+  .b-out{background:var(--gray);color:var(--muted)}
+  .b-none{background:#fff;border:1px dashed var(--line);color:var(--muted)}
+  .b-late{background:var(--redbg);color:var(--red)}
+  .b-abs{background:var(--amberbg);color:var(--amber)}
+  tr.out td{opacity:.6}
+  tr.overdue td{background:var(--redbg)}
+  td input[type=time]{width:115px;padding:3px 6px}
+  td input[type=text]{width:140px;padding:3px 6px}
+  td select{padding:3px 6px}
+  .empty{color:var(--muted);padding:10px 8px}
+  .hidden{display:none!important}
+  .note{font-size:13px;color:var(--muted)}
+  .warn{background:var(--amberbg);color:var(--amber);border-radius:8px;padding:8px 12px;font-size:14px}
+  .ok{background:var(--greenbg);color:var(--green);border-radius:8px;padding:8px 12px;font-size:14px}
+  label.f{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1c2430;color:#fff;padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+  #toast.show{opacity:.95}
+  .printonly{display:none}
+  /* ---------- phone layout ---------- */
+  @media (max-width:720px){
+    body{font-size:16px}
+    header{padding:10px 12px calc(8px) 12px;padding-top:max(10px,env(safe-area-inset-top));gap:8px}
+    h1{font-size:17px;flex:1}
+    .lock{font-size:11px}
+    nav{order:3;width:100%;justify-content:space-between}
+    nav button{flex:1;padding:8px 4px}
+    #saveState{display:none}
+    main{padding:10px 10px calc(20px + env(safe-area-inset-bottom))}
+    .card{padding:12px;border-radius:10px}
+    #search{width:100%!important;order:9}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .chip{padding:6px 8px}.chip b{font-size:18px}
+    button{min-height:40px}
+    button.small{min-height:38px;padding:6px 14px;font-size:15px}
+    /* tables become stacked cards */
+    table,thead,tbody,tr,td{display:block;width:100%}
+    thead{display:none}
+    tr{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+    tr:last-child{border-bottom:none}
+    td{border:none;padding:0}
+    td[data-label]::before{content:attr(data-label);display:block;font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.03em}
+    td.c-name{grid-column:1/2}
+    td.c-status{grid-column:2/3;text-align:right}
+    td.c-act{grid-column:1/-1;display:flex;gap:8px}
+    td.c-act button{flex:1}
+    td.c-act button.link{flex:0 0 auto}
+    td input[type=time],td input[type=text],td select{width:100%!important;padding:7px 8px}
+    #rosterBody td{grid-column:auto}
+    #rosterBody td:first-child{grid-column:1/-1}
+    label.f{flex:1 1 140px}
+    label.f input,label.f select{width:100%!important}
+  }
+  @media print{
+    header,nav,.noprint,#toast{display:none!important}
+    body{background:#fff;font-size:12px}
+    main{padding:0;max-width:none}
+    .card{border:none;padding:0;margin-bottom:10px}
+    .printonly{display:block}
+    tr.overdue td{background:none}
+    input,select{border:none!important;padding:0!important;appearance:none;-webkit-appearance:none}
+    button{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ELOP Check-In / Check-Out</h1>
+  <span class="lock" title="This page is blocked from using the internet. Data stays on this computer.">🔒 Offline only</span>
+  <nav>
+    <button data-tab="day" class="on">Today</button>
+    <button data-tab="roster">Roster</button>
+    <button data-tab="clubs">Clubs</button>
+    <button data-tab="data">Data &amp; Backup</button>
+  </nav>
+  <div class="spacer"></div>
+  <span id="saveState" class="note"></span>
+</header>
+
+<main>
+<!-- ============ DAY VIEW ============ -->
+<section id="tab-day">
+  <div class="card noprint">
+    <div class="row">
+      <button id="prevDay">◀</button>
+      <input type="date" id="dayPick">
+      <button id="nextDay">▶</button>
+      <button id="todayBtn">Today</button>
+      <span class="spacer"></span>
+      <select id="clubFilter" title="Show only one club or sport"></select>
+      <input type="text" id="search" placeholder="Search name…" style="width:200px">
+      <button id="checkInAll" title="Check in every student who isn't marked yet">Check in all</button>
+      <button id="printDay">Print</button>
+    </div>
+  </div>
+  <div class="printonly"><h2 id="printTitle"></h2></div>
+  <div class="card noprint">
+    <div class="stats" id="stats"></div>
+  </div>
+  <div id="fileWarn" class="warn noprint hidden" style="margin-bottom:14px"></div>
+  <div id="groups"></div>
+</section>
+
+<!-- ============ ROSTER ============ -->
+<section id="tab-roster" class="hidden">
+  <div class="card">
+    <h2 style="margin-top:0;font-size:16px">Add a student</h2>
+    <div class="row">
+      <label class="f">Name<input type="text" id="nName" placeholder="Last, First"></label>
+      <label class="f">Grade<input type="text" id="nGrade" style="width:70px"></label>
+      <label class="f">Usual checkout<select id="nSlot"></select></label>
+      <label class="f">Parent / guardian<input type="text" id="nGuardian"></label>
+      <label class="f">Phone<input type="text" id="nPhone" style="width:140px"></label>
+      <label class="f">Notes<input type="text" id="nNotes" placeholder="e.g. only Grandma can pick up"></label>
+      <button class="primary" id="addStudent" style="align-self:flex-end">Add</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="margin-bottom:8px">
+      <h2 style="margin:0;font-size:16px">Roster <small id="rosterCount" class="note"></small></h2>
+      <span class="spacer"></span>
+      <input type="text" id="rSearch" placeholder="Search…">
+      <button id="importCsvBtn">Import CSV</button>
+      <button id="templateBtn">Download CSV template</button>
+      <input type="file" id="csvFile" accept=".csv,text/csv" class="hidden">
+    </div>
+    <table>
+      <thead><tr><th>Name</th><th>Grade</th><th>Usual checkout</th><th>Parent / guardian</th><th>Phone</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ CLUBS ============ -->
+<section id="tab-clubs" class="hidden">
+  <div class="card">
+    <h2 style="margin-top:0;font-size:16px">Add a club or sport</h2>
+    <div class="row">
+      <label class="f">Name<input type="text" id="cName" placeholder="e.g. Soccer, Art Club"></label>
+      <label class="f">Type<select id="cType"><option>Club</option><option>Sport</option></select></label>
+      <label class="f">Adult in charge<input type="text" id="cLeader"></label>
+      <label class="f">Where<input type="text" id="cWhere" placeholder="Field, Room 12…"></label>
+      <label class="f">Max spots<input type="text" id="cCap" inputmode="numeric" style="width:80px" placeholder="none"></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><div class="note">Grades</div><div class="row" id="cGrades" style="gap:6px"></div></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><div class="note">Meets on</div><div class="row" id="cDays" style="gap:6px"></div></div>
+      <span class="spacer"></span>
+      <button class="primary" id="addClub" style="align-self:flex-end">Add club</button>
+    </div>
+  </div>
+  <div id="clubList"></div>
+</section>
+
+<!-- ============ DATA ============ -->
+<section id="tab-data" class="hidden">
+  <div class="card">
+    <h2 style="margin-top:0;font-size:16px">Where your data is saved</h2>
+    <p class="note">Everything saves automatically inside this browser on this computer. For extra safety, link a data file too — then every change is also written to a file on this laptop that you can back up to a USB drive. (Linking a file needs Chrome or Edge.)</p>
+    <div id="fileStatus" style="margin:10px 0"></div>
+    <div class="row">
+      <button class="primary" id="linkNew">Create new data file…</button>
+      <button id="linkExisting">Open existing data file…</button>
+      <button id="reconnect" class="hidden go">Reconnect data file</button>
+      <button id="unlink" class="hidden">Stop using file</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0;font-size:16px">Backup &amp; export</h2>
+    <div class="row">
+      <button id="exportJson">Download full backup</button>
+      <button id="importJsonBtn">Restore from backup…</button>
+      <input type="file" id="jsonFile" accept=".json,application/json" class="hidden">
+      <button id="exportDayCsv">Export selected day (CSV)</button>
+      <label class="f">From<input type="date" id="rangeFrom"></label>
+      <label class="f">To<input type="date" id="rangeTo"></label>
+      <button id="exportRangeCsv" style="align-self:flex-end">Export date range (CSV)</button>
+    </div>
+    <p class="note">CSV files open in Excel or Google Sheets. Backups are .json files that only this page reads.</p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0;font-size:16px">Checkout groups</h2>
+    <p class="note">Students still here after their group's time get flagged red. Bus has no time limit.</p>
+    <div id="slotEdit"></div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0;font-size:16px;color:var(--red)">Danger zone</h2>
+    <button id="wipeAll">Erase all data in this browser</button>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ---------------- constants & state ---------------- */
+const LS_KEY = "elop-cico-v1";
+const DEFAULT_SLOTS = [
+  {id:"u430", label:"Under 4:30", time:"16:30"},
+  {id:"500",  label:"5:00",       time:"17:00"},
+  {id:"530",  label:"5:30",       time:"17:30"},
+  {id:"600",  label:"6:00",       time:"18:00"},
+  {id:"bus",  label:"Bus",        time:""}
+];
+let db = load();
+let curDay = todayStr();
+let filterSlot = null;
+let fileHandle = null;
+let fileOk = false;
+
+function blank(){ return {version:1, slots:structuredClone(DEFAULT_SLOTS), students:[], days:{}, clubs:[]}; }
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if(d && d.students) return fixup(d); }catch(e){}
+  return blank();
+}
+function fixup(d){ if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function pad(n){return String(n).padStart(2,"0")}
+function todayStr(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function nowHM(){const d=new Date();return `${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function shiftDay(s,n){const [y,m,d]=s.split("-").map(Number);const t=new Date(y,m-1,d+n);return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`}
+function fmt12(hm){ if(!hm) return ""; let [h,m]=hm.split(":").map(Number); const ap=h>=12?"PM":"AM"; h=h%12||12; return `${h}:${pad(m)} ${ap}`; }
+function niceDate(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}
+function slotById(id){return db.slots.find(s=>s.id===id)||db.slots[0]}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1800)}
+function dayRec(day,sid,create){ if(!db.days[day]){ if(!create) return null; db.days[day]={}; } const d=db.days[day]; if(!d[sid]&&create) d[sid]={}; return d[sid]||null; }
+function activeStudents(){ return db.students.filter(s=>s.active!==false).sort((a,b)=>a.name.localeCompare(b.name)); }
+function slotFor(st,day){ const r=dayRec(day,st.id,false); return (r&&r.slot)||st.slot||db.slots[0].id; }
+
+/* ---------------- saving ---------------- */
+let saveTimer=null;
+function save(){
+  localStorage.setItem(LS_KEY, JSON.stringify(db));
+  $("#saveState").textContent = "Saved " + fmt12(nowHM());
+  if(fileHandle && fileOk){ clearTimeout(saveTimer); saveTimer=setTimeout(writeFile,400); }
+}
+async function writeFile(){
+  try{
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(db,null,1)); await w.close();
+    $("#saveState").textContent = "Saved to file " + fmt12(nowHM());
+  }catch(e){ fileOk=false; renderFileStatus(); }
+}
+
+/* ---- file handle persistence via IndexedDB ---- */
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open("elop-cico",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbSet(k,v){ const d=await idb(); return new Promise(r=>{const t=d.transaction("kv","readwrite"); v===undefined?t.objectStore("kv").delete(k):t.objectStore("kv").put(v,k); t.oncomplete=r;}); }
+async function idbGet(k){ const d=await idb(); return new Promise(r=>{const q=d.transaction("kv").objectStore("kv").get(k); q.onsuccess=()=>r(q.result); q.onerror=()=>r(undefined);}); }
+
+const fsSupported = "showSaveFilePicker" in window;
+async function initFile(){
+  if(!fsSupported){ renderFileStatus(); return; }
+  try{
+    const h = await idbGet("handle");
+    if(h){ fileHandle=h; fileOk = (await h.queryPermission({mode:"readwrite"}))==="granted"; }
+  }catch(e){}
+  renderFileStatus();
+}
+function renderFileStatus(){
+  const st=$("#fileStatus"), warn=$("#fileWarn");
+  $("#reconnect").classList.toggle("hidden", !(fileHandle && !fileOk));
+  $("#unlink").classList.toggle("hidden", !fileHandle);
+  if(!fsSupported){
+    st.innerHTML=`<div class="warn">This browser can't link a data file. Data still saves in the browser — use “Download full backup” regularly, or open this page in Chrome or Edge.</div>`;
+    $("#linkNew").disabled=$("#linkExisting").disabled=true; warn.classList.add("hidden"); return;
+  }
+  if(fileHandle && fileOk){ st.innerHTML=`<div class="ok">✓ Also saving to file: <b>${esc(fileHandle.name)}</b></div>`; warn.classList.add("hidden"); }
+  else if(fileHandle){ st.innerHTML=`<div class="warn">Linked to <b>${esc(fileHandle.name)}</b> but needs permission again. Click “Reconnect data file”.</div>`;
+    warn.innerHTML=`Data file <b>${esc(fileHandle.name)}</b> isn't connected yet — changes are only saving in the browser. <button class="small go" id="reconnect2">Reconnect</button>`;
+    warn.classList.remove("hidden"); $("#reconnect2").onclick=reconnect; }
+  else { st.innerHTML=`<div class="note">No data file linked. Saving in this browser only.</div>`; warn.classList.add("hidden"); }
+}
+const pickerOpts = {types:[{description:"ELOP data",accept:{"application/json":[".json"]}}]};
+async function linkNew(){
+  try{ fileHandle = await showSaveFilePicker({...pickerOpts, suggestedName:"elop-checkins.json"}); fileOk=true;
+    await idbSet("handle",fileHandle); await writeFile(); renderFileStatus(); toast("Data file created"); }catch(e){}
+}
+async function linkExisting(){
+  try{ const [h] = await showOpenFilePicker(pickerOpts);
+    const perm = await h.requestPermission({mode:"readwrite"}); if(perm!=="granted") return;
+    const txt = await (await h.getFile()).text(); const d=JSON.parse(txt);
+    if(!d.students) throw new Error("bad");
+    if(db.students.length && !confirm("Replace what's in this browser with the contents of "+h.name+"?")) return;
+    db=fixup(d); fileHandle=h; fileOk=true; await idbSet("handle",h); save(); renderAll(); renderFileStatus(); toast("Loaded "+h.name);
+  }catch(e){ if(e.name!=="AbortError") alert("That file couldn't be opened as an ELOP data file."); }
+}
+async function reconnect(){
+  if(!fileHandle) return;
+  try{
+    if((await fileHandle.requestPermission({mode:"readwrite"}))!=="granted") return;
+    fileOk=true;
+    // if the file is newer/has data and browser copy is empty, load it; otherwise write browser copy to file
+    const txt = await (await fileHandle.getFile()).text();
+    let d=null; try{ d=JSON.parse(txt);}catch(e){}
+    if(d && d.students && (!db.students.length || (d.savedAt||0) > (db.savedAt||0))){ db=fixup(d); localStorage.setItem(LS_KEY,JSON.stringify(db)); renderAll(); }
+    else await writeFile();
+    renderFileStatus(); toast("Data file connected");
+  }catch(e){}
+}
+async function unlink(){ if(!confirm("Stop saving to the data file? (The file itself isn't deleted.)")) return; fileHandle=null; fileOk=false; await idbSet("handle",undefined); renderFileStatus(); }
+
+/* stamp time so reconnect can tell which copy is newer */
+const _save = save;
+save = function(){ db.savedAt = Date.now(); _save(); };
+
+/* ---------------- DAY VIEW ---------------- */
+function statusOf(r){ if(!r) return "none"; if(r.absent) return "absent"; if(r.out) return "out"; if(r.in) return "here"; return "none"; }
+function isOverdue(st,r,day){
+  if(statusOf(r)!=="here") return false;
+  const s=slotById(slotFor(st,day)); if(!s.time) return false;
+  return day===todayStr() && nowHM() > s.time;
+}
+function isLate(st,r,day){ const s=slotById(slotFor(st,day)); return r&&r.out&&s.time&&r.out>s.time; }
+
+function renderDay(){
+  $("#dayPick").value=curDay;
+  $("#printTitle").textContent="ELOP Check-In / Check-Out — "+niceDate(curDay);
+  const q=$("#search").value.trim().toLowerCase();
+  renderClubFilter();
+  const cf=$("#clubFilter").value;
+  const studs=activeStudents().filter(st=>!cf||(st.clubs||[]).includes(cf));
+  // stats
+  let here=0,out=0,none=0,abs=0; const per={};
+  db.slots.forEach(s=>per[s.id]={total:0,here:0});
+  studs.forEach(st=>{ const r=dayRec(curDay,st.id,false), k=statusOf(r), sl=slotFor(st,curDay);
+    if(k==="here")here++; else if(k==="out")out++; else if(k==="absent")abs++; else none++;
+    if(per[sl]){ if(k!=="absent") per[sl].total++; if(k==="here") per[sl].here++; } });
+  let h=`<button class="chip ${filterSlot===null?"on":""}" data-f=""><b>${here}</b><span>Still here (all)</span></button>
+         <div class="chip" style="cursor:default"><b>${out}</b><span>Checked out</span></div>
+         <div class="chip" style="cursor:default"><b>${none}</b><span>Not checked in</span></div>
+         <div class="chip" style="cursor:default"><b>${abs}</b><span>Absent</span></div>`;
+  db.slots.forEach(s=>{ h+=`<button class="chip ${filterSlot===s.id?"on":""}" data-f="${s.id}"><b>${per[s.id].here}<small style="font-size:13px;color:var(--muted)"> / ${per[s.id].total}</small></b><span>${esc(s.label)} still here</span></button>`; });
+  $("#stats").innerHTML=h;
+  $("#stats").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filterSlot=b.dataset.f||null;renderDay();});
+
+  if(!studs.length){ $("#groups").innerHTML=`<div class="card empty">No students yet. Add them on the <b>Roster</b> tab, or import a CSV.</div>`; return; }
+
+  let out_="";
+  db.slots.forEach(s=>{
+    if(filterSlot && filterSlot!==s.id) return;
+    const list=studs.filter(st=>slotFor(st,curDay)===s.id && (!q || st.name.toLowerCase().includes(q)));
+    if(!list.length && (q||filterSlot===null)) { if(q) return; }
+    // sort: here first, then not-in, then out, then absent
+    const order={here:0,none:1,out:2,absent:3};
+    list.sort((a,b)=>order[statusOf(dayRec(curDay,a.id,false))]-order[statusOf(dayRec(curDay,b.id,false))] || a.name.localeCompare(b.name));
+    const hereN=list.filter(st=>statusOf(dayRec(curDay,st.id,false))==="here").length;
+    out_+=`<div class="card group"><h2>${esc(s.label)} <small>${s.time?"pickup by "+fmt12(s.time)+" · ":""}${hereN} still here · ${list.length} total</small></h2>`;
+    if(!list.length){ out_+=`<div class="empty">No students in this group.</div></div>`; return; }
+    out_+=`<table><thead><tr><th>Student</th><th>Status</th><th>Check in</th><th>Check out</th><th>Picked up by</th><th>Group today</th><th class="noprint"></th></tr></thead><tbody>`;
+    list.forEach(st=>{
+      const r=dayRec(curDay,st.id,false)||{}, k=statusOf(r);
+      const over=isOverdue(st,r,curDay), late=isLate(st,r,curDay);
+      let badge = k==="here"? (over?`<span class="badge b-late">Past ${esc(s.label)}</span>`:`<span class="badge b-here">Here</span>`)
+                : k==="out"? (late?`<span class="badge b-late">Out · late</span>`:`<span class="badge b-out">Checked out</span>`)
+                : k==="absent"? `<span class="badge b-abs">Absent</span>` : `<span class="badge b-none">Not in</span>`;
+      const slotSel=`<select data-a="slot" data-id="${st.id}">${db.slots.map(x=>`<option value="${x.id}" ${x.id===s.id?"selected":""}>${esc(x.label)}</option>`).join("")}</select>`;
+      let act="";
+      if(k==="none") act=`<button class="small go" data-a="in" data-id="${st.id}">Check in</button> <button class="small" data-a="absent" data-id="${st.id}">Absent</button>`;
+      else if(k==="here") act=`<button class="small primary" data-a="out" data-id="${st.id}">Check out</button>`;
+      else act=`<button class="small link" data-a="undo" data-id="${st.id}">Undo</button>`;
+      out_+=`<tr class="${k==="out"?"out":""} ${over?"overdue":""}">
+        <td class="c-name"><div class="name">${esc(st.name)}</div><div class="sub">${[st.grade?"Gr "+esc(st.grade):"", ...clubsToday(st,curDay).map(c=>"🏅 "+esc(c.name)), st.notes?esc(st.notes):""].filter(Boolean).join(" · ")}</div></td>
+        <td class="c-status">${badge}</td>
+        <td data-label="Check in"><input type="time" data-a="tin" data-id="${st.id}" value="${r.in||""}" ${k==="absent"?"disabled":""}></td>
+        <td data-label="Check out"><input type="time" data-a="tout" data-id="${st.id}" value="${r.out||""}" ${k==="absent"||!r.in?"disabled":""}></td>
+        <td data-label="Picked up by"><input type="text" data-a="by" data-id="${st.id}" value="${esc(r.by||"")}" placeholder="${s.id==="bus"?"Bus":esc(st.guardian||"")}" ${k==="absent"?"disabled":""}></td>
+        <td data-label="Group today">${slotSel}</td>
+        <td class="noprint c-act" style="white-space:nowrap">${act}</td></tr>`;
+    });
+    out_+=`</tbody></table></div>`;
+  });
+  $("#groups").innerHTML=out_||`<div class="card empty">No matches.</div>`;
+}
+
+$("#groups").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]"); if(!b) return;
+  const id=b.dataset.id, st=db.students.find(x=>x.id===id), r=dayRec(curDay,id,true);
+  switch(b.dataset.a){
+    case "in": r.in=nowHM(); delete r.absent; toast(st.name+" checked in"); break;
+    case "absent": r.absent=true; delete r.in; delete r.out; break;
+    case "out":
+      r.out=nowHM();
+      if(!r.by) r.by = slotFor(st,curDay)==="bus" ? "Bus" : (st.guardian||"");
+      toast(st.name+" checked out"); break;
+    case "undo":
+      if(r.absent) delete r.absent; else if(r.out){ delete r.out; } else delete r.in; break;
+  }
+  save(); renderDay();
+});
+$("#groups").addEventListener("change",e=>{
+  const el=e.target, a=el.dataset.a, id=el.dataset.id; if(!a) return;
+  const r=dayRec(curDay,id,true);
+  if(a==="tin"){ if(el.value) r.in=el.value; else { delete r.in; delete r.out; } }
+  if(a==="tout"){ if(el.value) r.out=el.value; else delete r.out; }
+  if(a==="by"){ r.by=el.value.trim(); }
+  if(a==="slot"){ const st=db.students.find(x=>x.id===id); if(el.value===st.slot) delete r.slot; else r.slot=el.value; }
+  save(); renderDay();
+});
+
+$("#dayPick").onchange=e=>{ if(e.target.value){curDay=e.target.value;renderDay();} };
+$("#prevDay").onclick=()=>{curDay=shiftDay(curDay,-1);renderDay();};
+$("#nextDay").onclick=()=>{curDay=shiftDay(curDay,1);renderDay();};
+$("#todayBtn").onclick=()=>{curDay=todayStr();renderDay();};
+$("#search").oninput=renderDay;
+$("#printDay").onclick=()=>window.print();
+$("#checkInAll").onclick=()=>{
+  const list=activeStudents().filter(st=>statusOf(dayRec(curDay,st.id,false))==="none");
+  if(!list.length) return toast("Everyone's already marked");
+  if(!confirm(`Check in ${list.length} student(s) at ${fmt12(nowHM())}?`)) return;
+  const t=nowHM(); list.forEach(st=>{dayRec(curDay,st.id,true).in=t;}); save(); renderDay();
+};
+// refresh overdue flags every minute
+setInterval(()=>{ if(!$("#tab-day").classList.contains("hidden") && document.activeElement.tagName!=="INPUT" && document.activeElement.tagName!=="SELECT") renderDay(); },60000);
+
+/* ---------------- ROSTER ---------------- */
+function slotOptions(sel){ return db.slots.map(s=>`<option value="${s.id}" ${s.id===sel?"selected":""}>${esc(s.label)}</option>`).join(""); }
+function renderRoster(){
+  $("#nSlot").innerHTML=slotOptions(db.slots[0].id);
+  const q=$("#rSearch").value.trim().toLowerCase();
+  const list=activeStudents().filter(s=>!q||s.name.toLowerCase().includes(q));
+  $("#rosterCount").textContent=`(${activeStudents().length} students)`;
+  $("#rosterBody").innerHTML = list.length ? list.map(s=>`<tr>
+    <td><input type="text" data-k="name" data-id="${s.id}" value="${esc(s.name)}" style="width:180px;font-weight:600"></td>
+    <td data-label="Grade"><input type="text" data-k="grade" data-id="${s.id}" value="${esc(s.grade||"")}" style="width:55px"></td>
+    <td data-label="Usual checkout"><select data-k="slot" data-id="${s.id}">${slotOptions(s.slot)}</select></td>
+    <td data-label="Parent / guardian"><input type="text" data-k="guardian" data-id="${s.id}" value="${esc(s.guardian||"")}"></td>
+    <td data-label="Phone"><input type="text" data-k="phone" data-id="${s.id}" value="${esc(s.phone||"")}" style="width:120px"></td>
+    <td data-label="Notes"><input type="text" data-k="notes" data-id="${s.id}" value="${esc(s.notes||"")}"></td>
+    <td><button class="small link" data-del="${s.id}">Remove</button></td></tr>`).join("")
+    : `<tr><td colspan="7" class="empty">No students${q?" match":" yet"}.</td></tr>`;
+}
+$("#rosterBody").addEventListener("change",e=>{
+  const el=e.target, s=db.students.find(x=>x.id===el.dataset.id); if(!s) return;
+  s[el.dataset.k]=el.value.trim(); save(); toast("Saved");
+});
+$("#rosterBody").addEventListener("click",e=>{
+  const id=e.target.dataset.del; if(!id) return;
+  const s=db.students.find(x=>x.id===id);
+  if(!confirm(`Remove ${s.name} from the roster? Past check-in records are kept.`)) return;
+  s.active=false; save(); renderRoster();
+});
+$("#rSearch").oninput=renderRoster;
+$("#addStudent").onclick=()=>{
+  const name=$("#nName").value.trim(); if(!name) return $("#nName").focus();
+  db.students.push({id:uid(),name,grade:$("#nGrade").value.trim(),slot:$("#nSlot").value,guardian:$("#nGuardian").value.trim(),phone:$("#nPhone").value.trim(),notes:$("#nNotes").value.trim(),active:true});
+  ["#nName","#nGrade","#nGuardian","#nPhone","#nNotes"].forEach(s=>$(s).value="");
+  save(); renderRoster(); $("#nName").focus(); toast(name+" added");
+};
+$("#nName").addEventListener("keydown",e=>{if(e.key==="Enter")$("#addStudent").click();});
+
+/* CSV */
+function parseCSV(txt){
+  const rows=[]; let row=[],f="",q=false;
+  for(let i=0;i<txt.length;i++){ const c=txt[i];
+    if(q){ if(c==='"'){ if(txt[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){row.push(f);f="";}
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&txt[i+1]==='\n')i++; row.push(f);f=""; if(row.some(x=>x.trim()))rows.push(row); row=[]; }
+    else f+=c; }
+  row.push(f); if(row.some(x=>x.trim())) rows.push(row); return rows;
+}
+function csvCell(v){ v=String(v??""); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }
+function download(name,text,type){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+function matchSlot(t){
+  t=String(t||"").toLowerCase().replace(/\s|pm|p\.m\./g,"");
+  if(!t) return db.slots[0].id;
+  if(t.includes("bus")) return db.slots.find(s=>s.id==="bus")?.id || db.slots[0].id;
+  for(const s of db.slots){ const l=s.label.toLowerCase().replace(/\s/g,""); if(l===t||l.endsWith(t)||t.endsWith(l)) return s.id; }
+  if(/4:?30|under/.test(t)) return db.slots[0].id;
+  return db.slots[0].id;
+}
+$("#templateBtn").onclick=()=>download("elop-roster-template.csv","Name,Grade,Checkout,Guardian,Phone,Notes\n\"Lopez, Maria\",3,5:30,Ana Lopez,555-123-4567,\n\"Kim, Jacob\",1,Bus,,,\n","text/csv");
+$("#importCsvBtn").onclick=()=>$("#csvFile").click();
+$("#csvFile").onchange=async e=>{
+  const file=e.target.files[0]; e.target.value=""; if(!file) return;
+  const rows=parseCSV(await file.text()); if(rows.length<2) return alert("That CSV looks empty.");
+  const hdr=rows[0].map(h=>h.trim().toLowerCase());
+  const col=(...names)=>hdr.findIndex(h=>names.some(n=>h.includes(n)));
+  const ci={name:col("name","student"),first:col("first"),last:col("last"),grade:col("grade","gr"),slot:col("checkout","check out","pickup","time","group","dismiss"),guardian:col("guardian","parent"),phone:col("phone","cell"),notes:col("note")};
+  if(ci.name<0 && ci.first<0) return alert("Couldn't find a Name column. Use the CSV template as a guide.");
+  let added=0, updated=0;
+  rows.slice(1).forEach(r=>{
+    const g=i=>i>=0?(r[i]||"").trim():"";
+    let name = ci.first>=0&&ci.last>=0 ? `${g(ci.last)}, ${g(ci.first)}` : g(ci.name);
+    if(!name||name===",") return;
+    const rec={grade:g(ci.grade),slot:matchSlot(g(ci.slot)),guardian:g(ci.guardian),phone:g(ci.phone),notes:g(ci.notes)};
+    const ex=db.students.find(s=>s.name.toLowerCase()===name.toLowerCase());
+    if(ex){ Object.keys(rec).forEach(k=>{ if(rec[k]) ex[k]=rec[k]; }); ex.active=true; updated++; }
+    else { db.students.push({id:uid(),name,...rec,active:true}); added++; }
+  });
+  save(); renderRoster(); toast(`${added} added, ${updated} updated`);
+};
+
+/* ---------------- DATA TAB ---------------- */
+function renderSlotEdit(){
+  $("#slotEdit").innerHTML = db.slots.map((s,i)=>`<div class="row" style="margin-bottom:6px">
+    <label class="f">Name<input type="text" data-si="${i}" data-k="label" value="${esc(s.label)}" style="width:130px"></label>
+    <label class="f">Must be picked up by<input type="time" data-si="${i}" data-k="time" value="${s.time}"></label></div>`).join("");
+}
+$("#slotEdit").addEventListener("change",e=>{ const i=e.target.dataset.si; if(i==null) return; db.slots[i][e.target.dataset.k]=e.target.value.trim(); save(); toast("Saved"); });
+
+function recordsCsv(days){
+  const lines=[["Date","Student","Grade","Checkout group","Status","Check in","Check out","Picked up by","Late pickup"].join(",")];
+  days.forEach(day=>{
+    db.students.forEach(st=>{
+      const r=dayRec(day,st.id,false); if(!r && st.active===false) return;
+      if(!r && day!==curDay && days.length>1) return;
+      const k=statusOf(r), s=slotById(slotFor(st,day));
+      lines.push([day,st.name,st.grade||"",s.label,{here:"Still here",out:"Checked out",absent:"Absent",none:"Not checked in"}[k],fmt12(r?.in),fmt12(r?.out),r?.by||"",isLate(st,r,day)?"Yes":""].map(csvCell).join(","));
+    });
+  });
+  return lines.join("\n");
+}
+$("#exportDayCsv").onclick=()=>download(`elop-${curDay}.csv`,recordsCsv([curDay]),"text/csv");
+$("#exportRangeCsv").onclick=()=>{
+  const a=$("#rangeFrom").value,b=$("#rangeTo").value; if(!a||!b||a>b) return alert("Pick a From and To date.");
+  const days=Object.keys(db.days).filter(d=>d>=a&&d<=b).sort();
+  if(!days.length) return alert("No records in that range.");
+  download(`elop-${a}-to-${b}.csv`,recordsCsv(days),"text/csv");
+};
+$("#exportJson").onclick=()=>download(`elop-backup-${todayStr()}.json`,JSON.stringify(db,null,1),"application/json");
+$("#importJsonBtn").onclick=()=>$("#jsonFile").click();
+$("#jsonFile").onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{ const d=JSON.parse(await f.text()); if(!d.students) throw 0;
+    if(!confirm("Replace all current data with this backup?")) return;
+    db=fixup(d); save(); renderAll(); toast("Backup restored");
+  }catch(err){ alert("That isn't a valid backup file."); }
+};
+$("#wipeAll").onclick=()=>{
+  if(!confirm("Erase ALL students and check-in records from this browser? Download a backup first if you might need them.")) return;
+  if(prompt('Type ERASE to confirm')!=="ERASE") return;
+  db=blank(); save(); renderAll(); toast("Erased");
+};
+$("#linkNew").onclick=linkNew; $("#linkExisting").onclick=linkExisting; $("#reconnect").onclick=reconnect; $("#unlink").onclick=unlink;
+
+
+/* ---------------- CLUBS & SPORTS ---------------- */
+const GRADES=["TK","K","1","2","3","4","5","6","7","8"];
+const DAYS=[[1,"Mon"],[2,"Tue"],[3,"Wed"],[4,"Thu"],[5,"Fri"]];
+function normGrade(g){ g=String(g||"").toUpperCase().replace(/GRADE|GR\.?|TH|ST|ND|RD/g,"").trim(); if(g==="0"||g==="KINDER"||g==="KINDERGARTEN") return "K"; return g.replace(/^0+(?=\d)/,""); }
+function weekday(day){ const [y,m,d]=day.split("-").map(Number); return new Date(y,m-1,d).getDay(); }
+function clubsToday(st,day){ const wd=weekday(day); return db.clubs.filter(c=>(st.clubs||[]).includes(c.id) && (!c.days||!c.days.length||c.days.includes(wd))); }
+function clubMembers(c){ return activeStudents().filter(s=>(s.clubs||[]).includes(c.id)); }
+function gradeOk(c,st){ return !c.grades||!c.grades.length||c.grades.includes(normGrade(st.grade)); }
+function checks(id,items,sel){ return items.map(([v,l])=>`<label style="display:flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff"><input type="checkbox" data-g="${id}" value="${v}" ${sel.includes(v)?"checked":""}>${l}</label>`).join(""); }
+function readChecks(id,root=document){ return [...root.querySelectorAll(`input[data-g="${id}"]:checked`)].map(x=>isNaN(+x.value)||id.startsWith("g")?x.value:+x.value); }
+
+function renderClubFilter(){
+  const sel=$("#clubFilter"), cur=sel.value;
+  sel.innerHTML=`<option value="">All students</option>`+db.clubs.map(c=>`<option value="${c.id}">${c.type==="Sport"?"⚽":"🎨"} ${esc(c.name)}</option>`).join("");
+  sel.value=db.clubs.some(c=>c.id===cur)?cur:"";
+  sel.classList.toggle("hidden",!db.clubs.length);
+}
+$("#clubFilter").onchange=renderDay;
+
+function renderClubs(){
+  if(!$("#cGrades").children.length){
+    $("#cGrades").innerHTML=checks("gNew",GRADES.map(g=>[g,g]),[]);
+    $("#cDays").innerHTML=checks("dNew",DAYS,[1,2,3,4,5]);
+  }
+  if(!db.clubs.length){ $("#clubList").innerHTML=`<div class="card empty">No clubs or sports yet. Add one above.</div>`; return; }
+  $("#clubList").innerHTML=db.clubs.map(c=>{
+    const mem=clubMembers(c), full=c.cap&&mem.length>=c.cap;
+    const eligible=activeStudents().filter(s=>!(s.clubs||[]).includes(c.id)&&gradeOk(c,s));
+    const gradesInClub=[...new Set(eligible.map(s=>normGrade(s.grade)).filter(Boolean))].sort((a,b)=>GRADES.indexOf(a)-GRADES.indexOf(b));
+    const dayTxt=(c.days&&c.days.length&&c.days.length<5)?DAYS.filter(d=>c.days.includes(d[0])).map(d=>d[1]).join(", "):"Every day";
+    return `<div class="card" data-club="${c.id}">
+      <div class="row" style="margin-bottom:6px">
+        <h2 style="margin:0;font-size:16px">${c.type==="Sport"?"⚽":"🎨"} ${esc(c.name)}</h2>
+        <span class="badge ${full?"b-late":"b-here"}">${mem.length}${c.cap?" / "+c.cap:""} students</span>
+        <span class="spacer"></span>
+        <button class="small" data-ca="edit">Edit</button>
+        <button class="small link" data-ca="del">Delete</button>
+      </div>
+      <div class="note">${[c.leader&&"Adult: "+esc(c.leader), c.where&&esc(c.where), "Grades: "+(c.grades&&c.grades.length?c.grades.join(", "):"All"), dayTxt].filter(Boolean).join(" · ")}</div>
+      <div class="edit hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+        <div class="row">
+          <label class="f">Name<input type="text" data-k="name" value="${esc(c.name)}"></label>
+          <label class="f">Type<select data-k="type"><option ${c.type!=="Sport"?"selected":""}>Club</option><option ${c.type==="Sport"?"selected":""}>Sport</option></select></label>
+          <label class="f">Adult in charge<input type="text" data-k="leader" value="${esc(c.leader||"")}"></label>
+          <label class="f">Where<input type="text" data-k="where" value="${esc(c.where||"")}"></label>
+          <label class="f">Max spots<input type="text" data-k="cap" value="${c.cap||""}" style="width:80px"></label>
+        </div>
+        <div class="note" style="margin-top:8px">Grades</div><div class="row" style="gap:6px">${checks("gE",GRADES.map(g=>[g,g]),c.grades||[])}</div>
+        <div class="note" style="margin-top:8px">Meets on</div><div class="row" style="gap:6px">${checks("dE",DAYS,c.days||[])}</div>
+        <button class="primary small" data-ca="saveEdit" style="margin-top:10px">Save changes</button>
+      </div>
+      <div class="row" style="margin:10px 0 6px">
+        <select data-ca-sel="one" style="min-width:200px"><option value="">+ Add a student…</option>${eligible.map(s=>`<option value="${s.id}">${esc(s.name)}${s.grade?" (Gr "+esc(s.grade)+")":""}</option>`).join("")}</select>
+        ${gradesInClub.map(g=>`<button class="small" data-ca="addGrade" data-grade="${g}">+ All of Gr ${g}</button>`).join("")}
+        ${eligible.length?"":`<span class="note">${activeStudents().length?"Everyone eligible is already in.":"Add students on the Roster tab first."}</span>`}
+      </div>
+      ${mem.length?`<div class="row" style="gap:6px">${mem.map(s=>`<span class="badge b-out" style="font-size:13px;padding:4px 4px 4px 10px">${esc(s.name)}${s.grade?" · "+esc(s.grade):""} <button class="small link" data-ca="rm" data-sid="${s.id}" title="Remove" style="min-height:0;padding:0 6px">✕</button></span>`).join("")}</div>`:`<div class="note">No students assigned yet.</div>`}
+    </div>`;
+  }).join("");
+}
+function addToClub(c,ids){
+  let added=0;
+  for(const id of ids){
+    if(c.cap && clubMembers(c).length>=c.cap){ toast(`${c.name} is full`); break; }
+    const s=db.students.find(x=>x.id===id); if(!s) continue;
+    s.clubs=s.clubs||[]; if(!s.clubs.includes(c.id)){ s.clubs.push(c.id); added++; }
+  }
+  return added;
+}
+$("#addClub").onclick=()=>{
+  const name=$("#cName").value.trim(); if(!name) return $("#cName").focus();
+  const cap=parseInt($("#cCap").value,10);
+  db.clubs.push({id:uid(),name,type:$("#cType").value,leader:$("#cLeader").value.trim(),where:$("#cWhere").value.trim(),cap:cap>0?cap:null,
+    grades:readChecks("gNew"),days:readChecks("dNew")});
+  ["#cName","#cLeader","#cWhere","#cCap"].forEach(s=>$(s).value="");
+  $("#cGrades").querySelectorAll("input").forEach(x=>x.checked=false);
+  save(); renderClubs(); toast(name+" added");
+};
+$("#clubList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-ca]"); if(!b) return;
+  const card=b.closest("[data-club]"), c=db.clubs.find(x=>x.id===card.dataset.club);
+  switch(b.dataset.ca){
+    case "edit": card.querySelector(".edit").classList.toggle("hidden"); return;
+    case "saveEdit":{
+      const v=k=>card.querySelector(`.edit [data-k="${k}"]`).value.trim();
+      c.name=v("name")||c.name; c.type=v("type"); c.leader=v("leader"); c.where=v("where");
+      const cap=parseInt(v("cap"),10); c.cap=cap>0?cap:null;
+      c.grades=readChecks("gE",card); c.days=readChecks("dE",card); toast("Saved"); break; }
+    case "del":
+      if(!confirm(`Delete ${c.name}? Students stay on the roster.`)) return;
+      db.clubs=db.clubs.filter(x=>x!==c); db.students.forEach(s=>s.clubs=(s.clubs||[]).filter(id=>id!==c.id)); break;
+    case "rm": { const s=db.students.find(x=>x.id===b.dataset.sid); s.clubs=s.clubs.filter(id=>id!==c.id); break; }
+    case "addGrade": {
+      const ids=activeStudents().filter(s=>normGrade(s.grade)===b.dataset.grade&&!(s.clubs||[]).includes(c.id)).map(s=>s.id);
+      if(!confirm(`Add ${ids.length} grade ${b.dataset.grade} student(s) to ${c.name}?`)) return;
+      toast(addToClub(c,ids)+" added"); break; }
+  }
+  save(); renderClubs();
+});
+$("#clubList").addEventListener("change",e=>{
+  if(!e.target.matches("[data-ca-sel]")||!e.target.value) return;
+  const c=db.clubs.find(x=>x.id===e.target.closest("[data-club]").dataset.club);
+  if(addToClub(c,[e.target.value])) toast("Added to "+c.name);
+  save(); renderClubs();
+});
+
+/* ---------------- tabs ---------------- */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  ["day","roster","clubs","data"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+  renderAll();
+});
+function renderAll(){ renderDay(); renderRoster(); renderClubs(); renderSlotEdit(); }
+$("#rangeFrom").value=shiftDay(todayStr(),-30); $("#rangeTo").value=todayStr();
+renderAll(); initFile();
+
+/* ---------------- install as app / work offline ---------------- */
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+// ask the browser not to auto-clear our data (important on iPhone)
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+</script>
+</body>
+</html>

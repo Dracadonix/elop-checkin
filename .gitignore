@@ -1,0 +1,4 @@
+# Never commit student data
+*.csv
+*.json
+!manifest.webmanifest
