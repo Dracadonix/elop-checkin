@@ -1,5 +1,11 @@
 # Patch notes
 
+## v1.3.0 (Dec 11, 2026)
+- 🍽️ Dinner count: everyone on site after 4:30, shown on the Today screen (tap for names and a count by grade)
+- The 4:30 reminder pop-up shows the dinner count
+- Exports include a Dinner column; the printed sheet shows the day's dinner count
+- Dinner count time is adjustable in Settings → Reminders
+
 ## v1.2.0 (Dec 11, 2026)
 - 📊 Import rosters straight from Excel (.xlsx), read right on the device with nothing uploaded
 - Excel time cells (like 5:30 PM) are recognized for the checkout group
