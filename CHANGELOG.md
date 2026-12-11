@@ -1,5 +1,8 @@
 # Patch notes
 
+## v1.3.4 (Dec 11, 2026)
+- 🚌 Bus riders now count toward dinner
+
 ## v1.3.3 (Dec 11, 2026)
 - 🍽️ Dinner count = everyone checked in for the 5:00, 5:30 and 6:00 pickups (Under 4:30 and Bus aren't counted)
 - Kids picked up early, before dinner time, drop off the count

@@ -462,13 +462,13 @@ function isLate(st,r,day){ const s=slotById(slotFor(st,day)); return r&&r.out&&s
 function dinnerTime(){ return (db.reminders&&db.reminders.dinner)||"16:30"; }
 const DINNER_FROM="17:00";
 function staysForDinner(st,day){
-  // Dinner = checked-in kids in a pickup group of 5:00 or later (5:00, 5:30, 6:00).
+  // Dinner = checked-in kids in a pickup group of 5:00 or later (5:00, 5:30, 6:00) plus Bus riders.
   const r=dayRec(day,st.id,false); if(!r||r.absent||!r.in) return false;
-  const s=slotById(slotFor(st,day)); if(!s.time || s.time<DINNER_FROM) return false;   // Under 4:30 and Bus don't count
+  const s=slotById(slotFor(st,day)); if(s.id!=="bus" && (!s.time || s.time<DINNER_FROM)) return false;   // Under 4:30 doesn't count
   if(r.out && r.out<=dinnerTime()) return false;           // picked up early, before dinner
   return true;
 }
-function dinnerGroups(){ return db.slots.filter(s=>s.time&&s.time>=DINNER_FROM).map(s=>s.label).join(", "); }
+function dinnerGroups(){ return db.slots.filter(s=>s.id==="bus"||(s.time&&s.time>=DINNER_FROM)).map(s=>s.label).join(", "); }
 function dinnerList(day){ return activeStudents().filter(st=>staysForDinner(st,day)); }
 function dinnerIsFinal(day){ return day<todayStr() || (day===todayStr() && nowHM()>=dinnerTime()); }
 function fireDinner(test){
@@ -502,7 +502,7 @@ function renderDay(){
     if(k==="here")here++; else if(k==="out")out++; else if(k==="absent")abs++; else none++;
     if(per[sl]){ if(k!=="absent") per[sl].total++; if(k==="here") per[sl].here++; } });
   let h=`<button class="chip hero ${filterSlot===null?"on":""}" data-f=""><b>${here}</b><span>Still here (all)</span></button>
-         <button class="chip dinner" id="dinnerChip"><b>🍽️ ${dinnerList(curDay).length}</b><span>Dinner (5:00+)</span></button>
+         <button class="chip dinner" id="dinnerChip"><b>🍽️ ${dinnerList(curDay).length}</b><span>Dinner (5:00+ &amp; Bus)</span></button>
          <div class="chip" style="cursor:default"><b>${out}</b><span>Checked out</span></div>
          <div class="chip" style="cursor:default"><b>${none}</b><span>Not checked in</span></div>
          <div class="chip" style="cursor:default"><b>${abs}</b><span>Absent</span></div>`;
@@ -875,8 +875,9 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.3.3";
+const APP_VERSION = "1.3.4";
 const PATCH_NOTES = [
+  {v:"1.3.4", date:"Dec 11, 2026", notes:["🚌 Bus riders now count toward dinner"]},
   {v:"1.3.3", date:"Dec 11, 2026", notes:[
     "🍽️ Dinner count now means everyone checked in for the 5:00, 5:30 and 6:00 pickups (Under 4:30 and Bus aren't counted)",
     "Kids picked up early, before dinner time, drop off the count"]},
