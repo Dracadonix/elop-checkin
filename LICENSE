@@ -1,0 +1,31 @@
+Copyright (c) 2026 Dracadonix. All rights reserved.
+
+This software and its source code ("the Software") are proprietary.
+
+The source code is publicly visible on GitHub for review and demonstration
+purposes only. Viewing the code does not grant any license.
+
+Without prior written permission from the copyright holder, no one may:
+  - use the Software in production, at any school site or district;
+  - copy, modify, merge, or create derivative works from the Software;
+  - publish, distribute, sublicense, host, or sell copies of the Software.
+
+To request permission, purchase, or licensing, contact the copyright holder
+through GitHub: https://github.com/Dracadonix
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+-------------------------------------------------------------------------------
+Third-party components (not covered by the terms above)
+
+These files keep their own open-source licenses, which allow them to be
+included here:
+
+  - vendor/qrcode.js : QR Code Generator for JavaScript,
+    Copyright (c) 2009 Kazuhiko Arase. MIT License (see header in the file).
+  - vendor/jsQR.js : jsQR, Apache License 2.0
+    (see vendor/jsQR-LICENSE.txt).

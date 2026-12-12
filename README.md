@@ -50,3 +50,7 @@ When you change the app, bump `CACHE` in `sw.js` (e.g. `v1` → `v2`) so install
 4. Bump `CACHE` in `sw.js` (e.g. `v2` → `v3`) so installed copies download the new version.
 
 > Not affiliated with, endorsed by, or supported by HUSD.
+
+## License
+
+© 2026 Dracadonix. All rights reserved. The code is visible for review only. Using, copying, or hosting it requires written permission. See [LICENSE](LICENSE).
