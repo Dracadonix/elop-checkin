@@ -1,5 +1,10 @@
 # Patch notes
 
+## v1.6.0 (Dec 14, 2026)
+- Dinner counter on the Today page: tap Add dinner each time one is handed out, or − to take one away
+- It sits next to the dinner count and shows how many over or under you were
+- Dinners served is in the monthly report, the day-by-day export, the print sheet, backups and phone sync
+
 ## v1.5.1 (Dec 14, 2026)
 - Check-in reminder now defaults to 3:11 PM (devices still on the old 3:30 default switch over automatically)
 - Checkout groups have quick picks for 4:30, 5:00, 5:30 and 6:00, plus Custom for any other time

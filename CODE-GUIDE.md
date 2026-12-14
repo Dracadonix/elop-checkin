@@ -28,6 +28,7 @@ db = {
   slots:    [ {id:"u430", label:"Under 4:30", time:"16:30"}, ... ],   // pickup groups
   reminders:{ on, sound, checkin:"15:11", dinner:"16:30" },
   drills:   [ ...emergency roll call history... ],
+  served:   { "2026-12-11": {n:14, t:...} },   // dinners served (the tap counter)
   emergency: null or the roll call happening right now
 }
 ```
