@@ -6,7 +6,7 @@
      SENDING data anywhere (no fetch, no XHR, no websockets). Student data never leaves the device. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2457d6">
+<meta name="theme-color" content="#0D1A3B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -15,304 +15,491 @@
 <meta name="apple-mobile-web-app-title" content="ELOP Check-In">
 <title>ELOP Check-In / Check-Out</title>
 <style>
+  /* ======================================================================
+     Design tokens. Change colors, radius and shadows here.
+     ====================================================================== */
   :root{
-    --blue:#1B4FD8; --blue-d:#0F3BAF; --navy:#0B2A78; --blue-l:#E8EEFD; --blue-ll:#F3F6FE;
-    --bg:#F2F5FB; --card:#fff; --ink:#0F1B3D; --muted:#5E6B8A; --line:#E2E7F2;
-    --green:#0E8A55; --greenbg:#E3F6EC; --amber:#B25E00; --amberbg:#FFF2DE;
-    --red:#C92A2A; --redbg:#FFE9E9; --gray:#EEF1F7;
-    --shadow:0 1px 2px rgba(15,27,61,.05),0 6px 20px rgba(15,27,61,.07);
-    --r:16px;
+    --blue:#2451D6; --blue-d:#1C40AE; --blue-l:#EAF0FD; --blue-ll:#F5F8FF; --navy:#0D1A3B; --navy-2:#16264F;
+    --bg:#F4F6FA; --card:#fff; --ink:#0F172A; --ink-2:#334155; --muted:#64748B; --faint:#94A3B8;
+    --line:#E3E8F0; --line-2:#EEF2F7;
+    --green:#0B7A4B; --greenbg:#E6F6EE; --green-s:#12A564;
+    --amber:#9A5B00; --amberbg:#FFF4E0; --amber-s:#F0A202;
+    --red:#C4252C; --redbg:#FDECEC; --red-s:#E5484D;
+    --gray:#F1F4F8;
+    --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 2px 8px rgba(15,23,42,.04);
+    --shadow-lg:0 24px 64px -12px rgba(15,23,42,.35);
+    --r:12px; --r-sm:8px;
+    --sb:244px;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
-  body{margin:0;font:15px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-  /* header */
-  header{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-d) 60%,var(--navy) 100%);color:#fff;padding:14px 22px;padding-top:max(14px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:14px;align-items:center;position:sticky;top:0;z-index:20;box-shadow:0 4px 18px rgba(11,42,120,.25)}
+  body{margin:0;font:14px/1.5 Inter,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"SF Pro Text",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+  h1,h2,h3{letter-spacing:-.015em;color:var(--ink)}
+  svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+  .num,.chip b,td,.em-clock{font-variant-numeric:tabular-nums}
+
+  /* ---------- sidebar ---------- */
+  .sidebar{position:fixed;inset:0 auto 0 0;width:var(--sb);background:var(--navy);color:#C9D3EA;display:flex;flex-direction:column;z-index:30;padding:18px 14px}
+  .sb-brand{display:flex;gap:11px;align-items:center;padding:4px 8px 20px}
+  .logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(140deg,#3C6BF0,#1C40AE);display:grid;place-items:center;flex:none;color:#fff;box-shadow:0 4px 12px rgba(36,81,214,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+  .logo svg.i{width:20px;height:20px;stroke-width:2.6}
+  .sb-brand b{display:block;color:#fff;font-size:15px;letter-spacing:-.01em;line-height:1.2}
+  .sb-brand small{display:block;font-size:12px;color:#8C9AC0}
+  .sb-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#6F7FA8;padding:0 10px 8px}
+  nav{display:flex;flex-direction:column;gap:2px}
+  nav button{all:unset;box-sizing:border-box;display:flex;gap:11px;align-items:center;padding:9px 10px;border-radius:8px;color:#B8C3DE;font-weight:500;cursor:pointer;transition:background .15s,color .15s}
+  nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+  nav button:focus-visible{outline:2px solid #6E93F5;outline-offset:1px}
+  nav button.on{background:rgba(110,147,245,.16);color:#fff;box-shadow:inset 2px 0 0 #6E93F5}
+  nav button.on svg.i{color:#9DB6FA}
+  .sb-foot{margin-top:auto;border-top:1px solid rgba(255,255,255,.08);padding:14px 8px 0;font-size:12px;color:#8C9AC0;display:flex;flex-direction:column;gap:6px}
+  .sb-foot .lock{display:flex;gap:7px;align-items:center;color:#AFC0E6}
+  .sb-foot .lock svg.i{width:15px;height:15px;color:#5FD39B}
+  #saveState{display:flex;gap:7px;align-items:center}
+  #saveState:not(:empty)::before{content:"";width:7px;height:7px;border-radius:50%;background:#5FD39B;margin:0 4px 0 4px;flex:none}
+
+  /* ---------- top bar ---------- */
+  .shell{margin-left:var(--sb);min-height:100vh;display:flex;flex-direction:column}
+  header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);padding:14px 28px;padding-top:max(14px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:12px;align-items:center}
   .brand{display:flex;gap:12px;align-items:center;min-width:0}
-  .logo{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
-  h1{font-size:19px;margin:0;letter-spacing:-.01em;white-space:nowrap}
-  .hsub{font-size:12px;opacity:.85;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  .lock{white-space:nowrap}
-  .timerpill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
-  .timerpill.soon{background:#FFD43B;color:var(--navy);border-color:#FFD43B}
+  .brand .logo{display:none}
+  .brand>div{min-width:0}
+  h1{font-size:20px;margin:0;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hsub{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;white-space:nowrap}
   .spacer{flex:1}
-  nav{display:flex;gap:4px;background:rgba(255,255,255,.1);padding:4px;border-radius:12px}
-  nav button{border:none;background:none;color:rgba(255,255,255,.8);font-weight:600;padding:7px 14px;border-radius:9px;display:flex;gap:6px;align-items:center;min-height:0}
-  nav button:hover{background:rgba(255,255,255,.12)}
-  nav button.on{background:#fff;color:var(--blue)}
-  nav .ni{font-size:15px}
-  #saveState{font-size:12px;opacity:.75;color:#fff}
-  /* controls */
+  .timerpill{display:inline-flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 12px;font-size:13px;font-weight:550;color:var(--ink-2);white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-sm);transition:border-color .15s}
+  .timerpill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+  .timerpill:hover{border-color:#C8D3E6}
+  .timerpill.soon{background:#FFF8E6;border-color:#F5CF6B;color:#6E4500}
+  .timerpill.soon::before{background:var(--amber-s);box-shadow:0 0 0 3px #FDE9B3}
+  .hdrbtns{display:flex;gap:8px;flex:none}
+  .hbtn{display:inline-flex;gap:7px;align-items:center}
+  .hbtn.sos{background:var(--red-s);border-color:var(--red-s);color:#fff;box-shadow:0 1px 2px rgba(196,37,44,.3)}
+  .hbtn.sos:hover{background:var(--red)}
+  .hbtn.sos.active{animation:pulse 1.4s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(229,72,77,.25)}}
+
+  /* ---------- controls ---------- */
   button,select,input{font:inherit;color:inherit}
-  button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;cursor:pointer;font-weight:600;transition:transform .05s,background .15s}
-  button:hover{background:var(--blue-ll)}
-  button:active{transform:scale(.97)}
+  button{display:inline-flex;gap:7px;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;border-radius:var(--r-sm);padding:7px 13px;min-height:36px;cursor:pointer;font-weight:550;color:var(--ink-2);box-shadow:var(--shadow-sm);transition:background .15s,border-color .15s,box-shadow .15s,transform .05s;white-space:nowrap}
+  button:hover{background:var(--gray);border-color:#D5DCE8}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:none;box-shadow:0 0 0 3px #C9D7FB}
   button:disabled{opacity:.5;cursor:default}
-  button.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 6px rgba(27,79,216,.3)}
-  button.primary:hover{background:var(--blue-d)}
-  button.go{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 2px 6px rgba(14,138,85,.25)}
-  button.go:hover{filter:brightness(1.07)}
-  button.small{padding:5px 12px;font-size:13px}
-  button.link{border:none;background:none;color:var(--muted);text-decoration:underline;padding:2px 6px;box-shadow:none}
-  input[type=text],input[type=date],input[type=time],select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;outline:none}
+  button svg.i{width:16px;height:16px;color:var(--muted)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 1px 2px rgba(36,81,214,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+  button.primary:hover{background:var(--blue-d);border-color:var(--blue-d)}
+  button.go{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 1px 2px rgba(11,122,75,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+  button.go:hover{background:#09683F}
+  button.primary svg.i,button.go svg.i,button.danger svg.i,.hbtn.sos svg.i{color:currentColor}
+  button.danger{background:var(--red-s);border-color:var(--red-s);color:#fff}
+  button.danger:hover{background:var(--red);border-color:var(--red)}
+  button.danger-o{color:var(--red);border-color:#F3C5C7}
+  button.danger-o:hover{background:var(--redbg)}
+  button.small{padding:5px 11px;min-height:32px;font-size:13px}
+  button.link{border:none;background:none;color:var(--muted);padding:4px 8px;box-shadow:none;min-height:0;font-weight:500}
+  button.link:hover{color:var(--ink);background:var(--gray)}
+  button.icon{padding:0;width:36px}
+  input[type=text],input[type=date],input[type=time],input[type=month],select{border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 11px;min-height:36px;background:#fff;outline:none;box-shadow:var(--shadow-sm);transition:border-color .15s,box-shadow .15s}
+  input:hover,select:hover{border-color:#CDD6E4}
   input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
-  input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
-  /* layout */
-  main{padding:18px 22px 40px;max-width:1200px;margin:0 auto}
-  .card{background:var(--card);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
-  .card h2{font-size:16px}
+  input::placeholder{color:var(--faint)}
+  input:disabled,select:disabled{background:var(--gray);color:var(--faint)}
+  select{padding-right:30px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:15px}
+  input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px;margin:0}
+  textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font:inherit;resize:vertical;outline:none;box-shadow:var(--shadow-sm)}
+  textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
+  .search{position:relative;display:flex;align-items:center}
+  .search svg.i{position:absolute;left:11px;width:16px;height:16px;color:var(--faint);pointer-events:none}
+  .search input{padding-left:34px;width:220px}
+  .datenav{display:flex;align-items:center;gap:0}
+  .datenav>*{border-radius:0;margin-left:-1px}
+  .datenav>:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm);margin-left:0}
+  .datenav>:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
+  .datenav input{position:relative;z-index:1}
+  .datenav button{padding:0;width:36px}
+  .vsep{width:1px;align-self:stretch;background:var(--line);margin:2px 4px}
+
+  /* ---------- layout ---------- */
+  main{padding:24px 28px 32px;max-width:1240px;width:100%;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card h2{font-size:15px;font-weight:650;margin:0}
+  .card-h{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+  .card-h .ci{width:34px;height:34px;border-radius:9px;background:var(--blue-l);color:var(--blue);display:grid;place-items:center;flex:none}
+  .card-h .ci.red{background:var(--redbg);color:var(--red)} .card-h .ci.green{background:var(--greenbg);color:var(--green)} .card-h .ci.amber{background:var(--amberbg);color:var(--amber)}
+  .card-h p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .card-h>div{flex:1;min-width:0}
+  .toolbar{padding:12px 14px}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .stats{display:flex;flex-wrap:wrap;gap:10px}
-  .chip{border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:#fff;cursor:pointer;text-align:left;min-width:110px;font-weight:400}
-  .chip b{display:block;font-size:22px;line-height:1.1;color:var(--ink)}
-  .chip span{font-size:12px;color:var(--muted)}
-  .chip.hero{background:var(--blue);border-color:var(--blue)} .chip.hero b,.chip.hero span{color:#fff}
-  .seglabel{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
-  .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-  .seg button{border-radius:999px;padding:7px 14px}
-  .seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-  .seg input[type=time]{border-radius:999px;border-color:var(--blue)}
-  .chip.dinner{background:#FFF6DB;border-color:#FFD43B} .chip.dinner b{color:#8A5A00}
-  .chip.on{outline:3px solid var(--blue-l);border-color:var(--blue)}
-  .chip.hero.on{outline-color:#B9CBFA}
-  /* group cards */
-  .group{border-top:5px solid var(--gc,var(--blue));padding-top:14px}
-  .group h2{margin:0 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .group h2 .gname{background:var(--gc,var(--blue));color:#fff;border-radius:8px;padding:3px 10px;font-size:15px}
+  .row.end{align-items:flex-end}
+  .grid-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 14px;align-items:end}
+  .grid-form label.f input,.grid-form label.f select{width:100%!important}
+  .divider{height:1px;background:var(--line-2);margin:16px -20px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
+  .stats-card{background:none;border:none;box-shadow:none;padding:0}
+  @media (min-width:1081px){ #stats{grid-template-columns:repeat(5,1fr)} #repStats{grid-template-columns:repeat(6,1fr)} }
+  .chip{display:flex;flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end;gap:6px;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:#fff;cursor:pointer;text-align:left;min-width:0;font-weight:400;box-shadow:var(--shadow);white-space:normal;min-height:0;position:relative}
+  .chip:hover{border-color:#C8D3E6;background:#fff}
+  .chip b{display:block;font-size:26px;line-height:1.1;font-weight:650;color:var(--ink);letter-spacing:-.02em}
+  .chip b small{font-size:14px!important;font-weight:500;color:var(--faint)!important;letter-spacing:0}
+  .chip span{font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.3}
+  .chip.hero{background:linear-gradient(150deg,#2F5FE3,var(--blue-d));border-color:var(--blue-d);box-shadow:0 6px 16px -6px rgba(36,81,214,.55)}
+  .chip.hero b,.chip.hero span{color:#fff} .chip.hero span{opacity:.85}
+  .chip.dinner{box-shadow:inset 3px 0 0 var(--amber-s),var(--shadow)} .chip.dinner b{color:#7A4A00}
+  .chip.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l),var(--shadow)}
+  .chip.hero.on{box-shadow:0 0 0 3px #C9D7FB,0 6px 16px -6px rgba(36,81,214,.55)}
+  div.chip{cursor:default}
+  .seglabel{font-size:12.5px;font-weight:600;color:var(--ink-2);margin-bottom:8px;display:flex;gap:7px;align-items:center}
+  .seglabel svg.i{width:15px;height:15px;color:var(--muted)}
+  .seg{display:inline-flex;flex-wrap:wrap;gap:0;align-items:center;background:var(--gray);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{border:none;background:none;box-shadow:none;border-radius:7px;padding:5px 12px;min-height:30px;font-size:13px;color:var(--muted)}
+  .seg button:hover{color:var(--ink);background:rgba(255,255,255,.6)}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.1),0 0 0 1px var(--line)}
+  .seg input[type=time]{min-height:30px;padding:3px 8px;margin-left:4px}
+
+  /* ---------- pickup group cards ---------- */
+  .group{padding:0;overflow:hidden}
+  .group h2{margin:0;padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);font-size:15px}
+  .group h2 .gname{display:inline-flex;gap:8px;align-items:center;font-weight:650}
+  .group h2 .gname::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--gc,var(--blue))}
   .group h2 small{color:var(--muted);font-weight:500;font-size:13px}
+  .card.group>table{margin:0;width:100%}
+  .group .empty{padding:20px}
   table{width:100%;border-collapse:collapse}
-  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
-  td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:9px 10px;background:#FAFBFD;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{padding-left:20px} th:last-child,td:last-child{padding-right:20px}
+  td{padding:10px;border-bottom:1px solid var(--line-2);vertical-align:middle;color:var(--ink-2)}
   tr:last-child td{border-bottom:none}
-  tbody tr:hover td{background:var(--blue-ll)}
-  .name{font-weight:700}
-  .sub{font-size:12px;color:var(--muted)}
-  .badge{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;display:inline-block}
-  .b-here{background:var(--greenbg);color:var(--green)}
-  .b-out{background:var(--gray);color:var(--muted)}
-  .b-none{background:var(--blue-ll);color:var(--blue)}
-  .b-late{background:var(--redbg);color:var(--red)}
-  .b-abs{background:var(--amberbg);color:var(--amber)}
-  tr.out td{opacity:.55}
-  tr.overdue td,tr.overdue:hover td{background:var(--redbg)}
-  td input[type=time]{width:120px;padding:4px 8px}
-  td input[type=text]{width:150px;padding:4px 8px}
-  td select{padding:4px 8px}
-  .empty{color:var(--muted);padding:12px 8px;text-align:center}
+  tbody tr{transition:background .1s}
+  tbody tr:hover td{background:#FAFBFE}
+  .card>table{margin:0 -20px -18px;width:calc(100% + 40px)}
+  .card>table th{border-top:1px solid var(--line)}
+  .name{font-weight:600;color:var(--ink)}
+  td.c-name{min-width:150px}
+  .sub{font-size:12.5px;color:var(--muted);margin-top:1px}
+  .tag{display:inline-flex;gap:4px;align-items:center;font-size:11.5px;font-weight:600;color:#5B3FC4;background:#F1ECFE;border-radius:5px;padding:0 6px;line-height:18px}
+  .badge{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:600;padding:3px 10px 3px 8px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+  .badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+  .b-here{background:var(--greenbg);color:var(--green);border-color:#C3EBD6}
+  .b-out{background:var(--gray);color:var(--muted);border-color:var(--line)}
+  .b-none{background:var(--blue-ll);color:var(--blue);border-color:#D7E2FB}
+  .b-late{background:var(--redbg);color:var(--red);border-color:#F7CDCF}
+  .b-abs{background:var(--amberbg);color:var(--amber);border-color:#F6DDB0}
+  .b-plain::before{display:none}
+  tr.out td{opacity:.6}
+  tr.overdue td,tr.overdue:hover td{background:#FFF6F6}
+  tr.overdue td:first-child{box-shadow:inset 3px 0 0 var(--red-s)}
+  td input[type=time]{width:122px;padding:4px 9px;min-height:32px}
+  td input[type=text]{width:160px;padding:4px 9px;min-height:32px}
+  td select{padding:4px 28px 4px 9px;min-height:32px}
+  td.c-act{text-align:right}
+  td.c-act button+button{margin-left:6px}
+  .empty{color:var(--muted);padding:28px 16px;text-align:center}
+  .card.empty{padding:44px 20px}
   .hidden{display:none!important}
   .note{font-size:13px;color:var(--muted)}
-  .warn{background:var(--amberbg);color:var(--amber);border-radius:12px;padding:10px 14px;font-size:14px}
-  .ok{background:var(--greenbg);color:var(--green);border-radius:12px;padding:10px 14px;font-size:14px}
-  label.f{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px;font-weight:600}
-  .pill-check{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:#fff;font-size:14px;cursor:pointer}
-  .pill-check:has(input:checked){background:var(--blue-l);border-color:var(--blue);color:var(--blue-d)}
-  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;transition:all .2s;pointer-events:none;z-index:95;font-weight:600;box-shadow:var(--shadow)}
+  .warn,.ok{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:11px 14px;font-size:13.5px;border:1px solid}
+  .warn{background:var(--amberbg);color:#7A4700;border-color:#F6DDB0}
+  .ok{background:var(--greenbg);color:#085C39;border-color:#C3EBD6}
+  label.f{display:flex;flex-direction:column;font-size:12.5px;color:var(--ink-2);gap:6px;font-weight:600}
+  .pill-check{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 12px;background:#fff;font-size:13.5px;font-weight:500;cursor:pointer;box-shadow:var(--shadow-sm)}
+  .pill-check:has(input:checked){background:var(--blue-ll);border-color:#B8CBF8;color:var(--blue-d)}
+  .checkgroup{display:flex;flex-wrap:wrap;gap:6px}
+  .checkgroup label{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:5px 10px;background:#fff;font-size:13px;font-weight:500;cursor:pointer}
+  .checkgroup label:has(input:checked){background:var(--blue-ll);border-color:#B8CBF8;color:var(--blue-d)}
+  #toast{position:fixed;bottom:24px;left:calc(50% + var(--sb)/2);transform:translateX(-50%) translateY(10px);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:all .2s;pointer-events:none;z-index:95;font-weight:550;font-size:13.5px;box-shadow:var(--shadow-lg)}
   #toast.show{opacity:1;transform:translateX(-50%)}
-  footer.foot{text-align:center;font-size:12px;color:var(--muted);padding:6px 16px 28px}
-  footer.foot button{font-size:12px}
-  /* modal */
-  .modal{position:fixed;inset:0;background:rgba(11,22,52,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:grid;place-items:center;z-index:80;padding:18px;animation:fade .15s}
-  .mbox{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:26px 24px 20px;box-shadow:0 20px 60px rgba(11,22,52,.35);text-align:center;max-height:85vh;overflow:auto;animation:pop .18s}
-  .micon{width:64px;height:64px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;font-size:32px;background:var(--blue-l)}
-  .mbox h2{margin:0 0 8px;font-size:20px}
+  footer.foot{text-align:center;font-size:12px;color:var(--faint);padding:4px 16px 28px;margin-top:auto}
+  footer.foot button{font-size:12px;color:var(--muted)}
+  .section-title{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:26px 2px 10px}
+  .section-title:first-child{margin-top:0}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;background:rgba(13,26,59,.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:grid;place-items:center;z-index:80;padding:18px;animation:fade .15s}
+  .mbox{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:26px 24px 20px;box-shadow:var(--shadow-lg);text-align:center;max-height:85vh;overflow:auto;animation:pop .18s ease-out;border:1px solid rgba(255,255,255,.6)}
+  .micon{width:48px;height:48px;border-radius:14px;margin:0 auto 14px;display:grid;place-items:center;font-size:24px;background:var(--blue-l);color:var(--blue)}
+  .micon svg.i{width:24px;height:24px}
+  .micon.t-red{background:var(--redbg);color:var(--red)} .micon.t-green{background:var(--greenbg);color:var(--green)} .micon.t-amber{background:var(--amberbg);color:var(--amber)}
+  .mbox h2{margin:0 0 8px;font-size:18px;font-weight:650}
   .mbox p{margin:6px 0;color:var(--muted)}
-  .mbox ul{text-align:left;margin:10px 0;padding-left:20px}
-  .mbox li{margin:4px 0}
-  .mbtns{justify-content:center;margin-top:18px}
-  .mbtns button{min-width:120px;padding:10px 18px}
-  .namechips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
-  .namechips span{background:var(--redbg);color:var(--red);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
-  .vtag{display:inline-block;background:var(--blue-l);color:var(--blue-d);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
-  @keyframes fade{from{opacity:0}} @keyframes pop{from{transform:scale(.94);opacity:0}}
+  .mbox ul{text-align:left;margin:10px 0;padding-left:20px;color:var(--ink-2)}
+  .mbox li{margin:5px 0}
+  .mbtns{justify-content:center;margin-top:20px}
+  .mbtns button{min-width:110px}
+  .namechips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+  .namechips span{background:var(--redbg);color:var(--red);border-radius:6px;padding:3px 9px;font-size:13px;font-weight:550}
+  .vtag{display:inline-block;background:var(--blue-l);color:var(--blue-d);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:650}
+  @keyframes fade{from{opacity:0}} @keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}}
   .printonly{display:none}
-  /* header buttons */
-  .hdrbtns{display:flex;gap:8px;flex:none;position:relative;z-index:1}
-  .brand>div{min-width:0}
-  .brand h1,.hsub{overflow:hidden;text-overflow:ellipsis}
-  .hbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:10px;padding:6px 12px;min-height:0;box-shadow:none}
-  .hbtn:hover{background:rgba(255,255,255,.24)}
-  .hbtn.sos{background:#E03131;border-color:#FF8787;box-shadow:0 2px 8px rgba(224,49,49,.4)}
-  .hbtn.sos:hover{background:#C92A2A}
-  .hbtn.sos.active{animation:pulse 1.2s infinite}
-  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,135,135,.55)}}
-  button.danger{background:#E03131;border-color:#E03131;color:#fff}
-  button.danger:hover{background:#C92A2A}
-  textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical;outline:none}
-  textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l)}
   .mbox.wide{max-width:760px;text-align:left}
   .mbox.wide .micon{margin-left:0}
+  .mbox.wide .mbtns{justify-content:flex-end}
   .mbox table{font-size:13px}
-  canvas.qr{width:min(76vw,340px);height:auto;aspect-ratio:1;border-radius:12px;margin:8px auto;display:block;box-shadow:var(--shadow)}
-  .scanbox{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1;width:min(76vw,340px);margin:8px auto}
+  .mbox th:first-child,.mbox td:first-child{padding-left:10px}
+  canvas.qr{width:min(76vw,340px);height:auto;aspect-ratio:1;border-radius:12px;margin:8px auto;display:block;border:1px solid var(--line)}
+  .scanbox{border-radius:14px;overflow:hidden;background:#000;aspect-ratio:1;width:min(76vw,340px);margin:8px auto}
   .scanbox video{width:100%;height:100%;object-fit:cover;display:block}
-  .em-prog{height:8px;background:var(--gray);border-radius:99px;overflow:hidden;margin-top:10px}
-  .em-prog>div{height:100%;width:0;background:var(--green);transition:width .2s}
-  /* emergency roll call */
+  .em-prog{height:6px;background:var(--gray);border-radius:99px;overflow:hidden;margin-top:12px}
+  .em-prog>div{height:100%;width:0;background:var(--green-s);transition:width .25s}
+
+  /* ---------- emergency roll call ---------- */
   #emergency{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
-  .em-top{position:sticky;top:0;background:linear-gradient(135deg,#E03131,#A61E1E);color:#fff;padding:14px 18px;padding-top:max(14px,env(safe-area-inset-top));z-index:2;box-shadow:0 4px 18px rgba(166,30,30,.3)}
+  .em-top{position:sticky;top:0;background:linear-gradient(135deg,#D6303A,#A11D25);color:#fff;padding:16px 22px;padding-top:max(16px,env(safe-area-inset-top));z-index:2;box-shadow:0 6px 24px rgba(161,29,37,.3)}
+  .em-top>*{max-width:820px;margin-left:auto;margin-right:auto}
   .em-top .em-prog{background:rgba(255,255,255,.25)} .em-top .em-prog>div{background:#fff}
-  .em-title{font-size:20px;font-weight:800}
-  .em-clock{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
-  .em-top input{flex:1;min-width:120px}
-  .em-top button{color:var(--ink);font-weight:700}
-  .em-top button.danger{color:#fff;background:#7A1010;border-color:#fff}
-  #emList{max-width:820px;margin:0 auto;padding:14px}
-  .em-h{font-size:14px;color:var(--muted);margin:14px 4px 8px}
-  .em-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#fff;border:2px solid #FFC9C9;margin-bottom:8px;cursor:pointer;user-select:none;-webkit-user-select:none}
-  .em-row.ok{border-color:#B2F2BB;background:#F4FCF6}
-  .em-check{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #FA5252;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff}
-  .em-row.ok .em-check{background:var(--green);border-color:var(--green)}
-  .em-call{font-size:22px;text-decoration:none;padding:6px 8px;border-radius:10px;background:var(--blue-l)}
-  .em-done{background:var(--greenbg);color:var(--green);padding:18px;border-radius:14px;text-align:center;font-weight:700;font-size:18px}
-  /* PIN lock */
-  #lock{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,var(--blue),var(--navy));color:#fff;display:grid;place-items:center;padding:20px}
+  .em-title{font-size:19px;font-weight:700;display:flex;gap:9px;align-items:center}
+  #emCount{opacity:.9;font-size:13.5px}
+  .em-clock{font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .em-top input{flex:1;min-width:120px;border-color:transparent}
+  .em-top button{color:var(--ink);font-weight:600}
+  .em-top button.danger{color:#fff;background:#6E0F14;border-color:rgba(255,255,255,.5)}
+  #emList{max-width:820px;margin:0 auto;padding:16px}
+  .em-h{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:16px 4px 8px}
+  .em-row{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:#fff;border:1px solid #F4C3C5;box-shadow:inset 3px 0 0 var(--red-s),var(--shadow-sm);margin-bottom:8px;cursor:pointer;user-select:none;-webkit-user-select:none;transition:background .1s}
+  .em-row:hover{background:#FFFBFB}
+  .em-row.ok{border-color:#C3EBD6;box-shadow:inset 3px 0 0 var(--green-s),var(--shadow-sm);background:#FBFEFC}
+  .em-check{width:40px;height:40px;flex:none;border-radius:50%;border:2px solid #F09A9D;display:grid;place-items:center;font-size:20px;font-weight:700;color:#fff}
+  .em-row.ok .em-check{background:var(--green-s);border-color:var(--green-s)}
+  .em-call{display:grid;place-items:center;width:40px;height:40px;text-decoration:none;border-radius:10px;background:var(--blue-l);color:var(--blue);font-size:18px}
+  .em-done{background:var(--greenbg);color:var(--green);border:1px solid #C3EBD6;padding:20px;border-radius:12px;text-align:center;font-weight:650;font-size:16px}
+  /* ---------- PIN lock ---------- */
+  #lock{position:fixed;inset:0;z-index:90;background:radial-gradient(1200px 600px at 50% -10%,#2A4AA8 0%,var(--navy) 60%);color:#fff;display:grid;place-items:center;padding:20px}
   .lock-box{text-align:center;width:100%;max-width:320px}
-  .lock-box h2{margin:12px 0 4px}
-  .lock-ico{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:30px;margin:0 auto}
-  .dots{display:flex;gap:14px;justify-content:center;margin:18px 0 24px;min-height:16px}
-  .dots span{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
-  .dots span.f{background:#fff}
+  .lock-box h2{margin:16px 0 4px;color:#fff;font-weight:650}
+  #lockMsg{color:#AFC0E6}
+  .lock-ico{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);display:grid;place-items:center;margin:0 auto}
+  .lock-ico svg.i{width:26px;height:26px}
+  .dots{display:flex;gap:14px;justify-content:center;margin:22px 0 28px;min-height:14px}
+  .dots span{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.7)}
+  .dots span.f{background:#fff;border-color:#fff}
   .dots.shake{animation:shake .35s}
   @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
   .keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;justify-items:center}
-  .keypad button{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:26px;font-weight:600;box-shadow:none}
-  .keypad button:hover{background:rgba(255,255,255,.24)}
+  .keypad button{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:24px;font-weight:500;box-shadow:none}
+  .keypad button:hover{background:rgba(255,255,255,.16)}
   .keypad .blank{visibility:hidden}
-  #forgotPin{color:rgba(255,255,255,.8);margin-top:18px}
-  .drill{border-left:4px solid var(--blue);padding:6px 12px;margin:8px 0;background:var(--blue-ll);border-radius:8px;font-size:14px}
-  .drill.bad{border-color:var(--red);background:var(--redbg)}
-  /* ---------- phone layout ---------- */
+  #forgotPin{color:#AFC0E6;margin-top:20px}
+  #forgotPin:hover{background:rgba(255,255,255,.08);color:#fff}
+  .drill{border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--blue);padding:9px 14px;margin:8px 0;background:#fff;border-radius:8px;font-size:13.5px;color:var(--ink-2)}
+  .drill.bad{box-shadow:inset 3px 0 0 var(--red-s);background:#FFFBFB}
+  .danger-zone{border-color:#F4C9CB}
+  #slotEdit .row{margin-bottom:8px!important} #slotEdit .row+.row label.f{font-size:0;gap:0}
+
+  /* ---------- tablet ---------- */
+  @media (max-width:1080px){
+    :root{--sb:76px}
+    .sidebar{padding:16px 10px;align-items:center}
+    .sb-brand{padding:4px 0 18px}
+    .sb-brand>div,.sb-label,.sb-foot,nav button>span:not(.ni){display:none}
+    nav button{justify-content:center;padding:11px}
+    nav button.on{box-shadow:none}
+    nav button{position:relative}
+    .card.group,.card:has(>table){overflow-x:auto}
+    td input[type=text]{width:120px}
+  }
+  /* ---------- phone ---------- */
   @media (max-width:720px){
-    body{font-size:16px}
-    header{padding:12px 14px;gap:10px}
-    h1{font-size:17px}
-    .brand{flex:1}
-    .timerpill{order:2;width:100%;text-align:center}
-    #saveState{display:none}
-    nav{position:fixed;left:0;right:0;bottom:0;border-radius:0;background:#fff;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(15,27,61,.12);justify-content:space-around;z-index:30}
-    nav button{flex-direction:column;gap:2px;color:var(--muted);font-size:11px;padding:6px 4px;flex:1}
+    :root{--sb:0px}
+    body{font-size:15px}
+    .sidebar{top:auto;width:auto;right:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(15,23,42,.08);flex-direction:row}
+    .sb-brand{display:none}
+    nav{flex-direction:row;flex:1;justify-content:space-around}
+    nav button{flex:1;flex-direction:column;gap:3px;color:var(--muted);font-size:11px;font-weight:600;padding:7px 2px;border-radius:10px}
+    nav button>span:not(.ni){display:block}
+    nav button:hover{background:none;color:var(--ink)}
     nav button.on{background:var(--blue-l);color:var(--blue)}
-    nav .ni{font-size:20px}
-    main{padding:12px 12px calc(90px + env(safe-area-inset-bottom))}
-    footer.foot{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
-    .card{padding:14px;border-radius:14px}
-    #search{width:100%!important;order:9}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .chip{padding:8px 10px;min-width:0}.chip b{font-size:20px}
+    nav button.on svg.i{color:var(--blue)}
+    nav svg.i{width:21px;height:21px}
+    header{padding:12px 14px;gap:10px}
+    .brand{flex:1}
+    .brand .logo{display:grid;width:32px;height:32px;border-radius:9px}
+    .brand .logo svg.i{width:18px;height:18px}
+    h1{font-size:17px}
+    .hsub{font-size:12px}
+    .timerpill{order:3;width:100%;justify-content:center}
+    .hbtn .lbl{display:none}
+    .hbtn{width:40px;padding:0}
+    main{padding:14px 12px calc(92px + env(safe-area-inset-bottom))}
+    footer.foot{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+    .card{padding:14px;border-radius:12px}
+    .card>table{margin:0 -14px -14px;width:calc(100% + 28px)}
+    .divider{margin:14px -14px}
+    .toolbar .search{width:100%;order:9} .search input{width:100%}
+    .toolbar .datenav{flex:1} .datenav input{flex:1;min-width:0}
+    .vsep{display:none}
+    .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+    .chip{padding:10px 11px;gap:4px}.chip b{font-size:20px}.chip span{font-size:11.5px}
     button{min-height:42px}
-    button.small{min-height:40px;padding:6px 14px;font-size:15px}
+    button.small{min-height:40px;padding:6px 14px;font-size:14px}
+    input[type=text],input[type=date],input[type=time],input[type=month],select{min-height:42px}
+    .group h2{padding:12px 14px}
     main table,main thead,main tbody,main tr,main td{display:block;width:100%}
     main thead{display:none}
-    main tr{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+    main tr{border-bottom:1px solid var(--line-2);padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 10px}
+    .card>table main tr,.card:not(.group)>table tr{padding:12px 0}
     main tr:last-child{border-bottom:none}
     tbody tr:hover td{background:none}
-    main td{border:none;padding:0}
-    main tr.overdue{background:var(--redbg);border-radius:12px;padding:12px;margin:4px 0}
-    tr.overdue td{background:none}
-    td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.04em;margin-bottom:2px}
+    main td,th:first-child,td:first-child,td:last-child{border:none;padding:0}
+    main tr.overdue{background:#FFF6F6;box-shadow:inset 3px 0 0 var(--red-s)}
+    tr.overdue td,tr.overdue td:first-child{background:none;box-shadow:none}
+    td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.05em;margin-bottom:3px}
     td.c-name{grid-column:1/2}
     td.c-status{grid-column:2/3;text-align:right}
     td.c-act{grid-column:1/-1;display:flex;gap:8px}
     td.c-act button{flex:1}
+    td.c-act button+button{margin-left:0}
     td.c-act button.link{flex:0 0 auto}
-    td input[type=time],td input[type=text],td select{width:100%!important;padding:8px 10px}
+    td input[type=time],td input[type=text],td select{width:100%!important;min-height:40px}
     #rosterBody td{grid-column:auto}
     #rosterBody td:first-child{grid-column:1/-1}
     label.f{flex:1 1 140px}
     label.f input,label.f select{width:100%!important}
-    #toast{bottom:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px)}
+    #toast{left:50%;bottom:auto;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-10px)}
     #toast.show{transform:translateX(-50%)}
-    .hbtn .lbl{display:none}
-    .hsub{flex-wrap:nowrap;white-space:nowrap}
-    .hsub .lock{display:none}
-    .hsub>span:nth-child(2){display:none}
-    .hbtn{padding:6px 10px;font-size:18px}
-    .em-title{font-size:17px}
+    .em-title{font-size:16px}
     .em-clock{font-size:24px}
+    .seg{display:flex}
   }
   @media print{
-    header,nav,.noprint,#toast,.modal,footer,#emergency,#lock{display:none!important}
+    header,nav,.sidebar,.noprint,#toast,.modal,footer,#emergency,#lock{display:none!important}
+    .shell{margin:0}
     body{background:#fff;font-size:12px}
     main{padding:0;max-width:none}
-    .card{box-shadow:none;padding:0;margin-bottom:10px}
-    .group{border-top:2px solid #000}
+    .card{box-shadow:none;border:none;padding:0;margin-bottom:10px}
+    .card>table{margin:0;width:100%}
+    .group h2{padding:6px 0;border-bottom:2px solid #000}
+    th{background:none}
+    th:first-child,td:first-child{padding-left:4px}
     .printonly{display:block}
     tr.overdue td{background:none}
-    input,select{border:none!important;padding:0!important;appearance:none;-webkit-appearance:none}
+    input,select{border:none!important;padding:0!important;appearance:none;-webkit-appearance:none;box-shadow:none!important;background:none!important}
     button{display:none}
   }
 </style>
 </head>
 <body>
+<!-- Icon set (drawn inline so it works offline and under the privacy lock). Use: <svg class="i"><use href="#i-name"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-today" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6"/><path d="M9 16h4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+  <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></symbol>
+  <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h8"/><path d="M10 9H8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 14.06 4 16l5.94 1.94L12 24l2.06-6.06L20 16l-5.94-1.94L12 8z" transform="translate(0 -4) scale(1 1)"/><path d="M20 2v4"/><path d="M22 4h-4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+</svg>
+
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="logo"><svg class="i"><use href="#i-check"/></svg></div>
+    <div><b>ELOP Check-In</b><small>After-school attendance</small></div>
+  </div>
+  <div class="sb-label">Workspace</div>
+  <nav>
+    <button data-tab="day" class="on"><span class="ni"><svg class="i"><use href="#i-today"/></svg></span><span>Today</span></button>
+    <button data-tab="roster"><span class="ni"><svg class="i"><use href="#i-users"/></svg></span><span>Roster</span></button>
+    <button data-tab="clubs"><span class="ni"><svg class="i"><use href="#i-award"/></svg></span><span>Clubs</span></button>
+    <button data-tab="reports"><span class="ni"><svg class="i"><use href="#i-chart"/></svg></span><span>Reports</span></button>
+    <button data-tab="data"><span class="ni"><svg class="i"><use href="#i-settings"/></svg></span><span>Settings</span></button>
+  </nav>
+  <div class="sb-foot">
+    <span class="lock" title="This app can't send data over the internet"><svg class="i"><use href="#i-shield"/></svg>Data stays on this device</span>
+    <span id="saveState"></span>
+  </div>
+</aside>
+
+<div class="shell">
 <header>
   <div class="brand">
-    <div class="logo">✓</div>
-    <div><h1>ELOP Check-In</h1>
-      <div class="hsub"><span id="clock"></span><span>·</span><span class="lock" title="This app can't send data over the internet">🔒 Data stays on this device</span></div>
+    <div class="logo"><svg class="i"><use href="#i-check"/></svg></div>
+    <div><h1 id="pageTitle">Today</h1>
+      <div class="hsub"><span id="clock"></span></div>
     </div>
   </div>
-  <div class="hdrbtns">
-    <button id="lockBtn" class="hbtn hidden" title="Lock the app">🔒</button>
-    <button id="sosBtn" class="hbtn sos" title="Emergency roll call">🚨 <span class="lbl">Emergency</span></button>
-  </div>
-  <div id="nextTimer" class="timerpill" title="Tap to see reminder settings"></div>
   <div class="spacer"></div>
-  <nav>
-    <button data-tab="day" class="on"><span class="ni">📋</span><span>Today</span></button>
-    <button data-tab="roster"><span class="ni">👥</span><span>Roster</span></button>
-    <button data-tab="clubs"><span class="ni">🏅</span><span>Clubs</span></button>
-    <button data-tab="reports"><span class="ni">📊</span><span>Reports</span></button>
-    <button data-tab="data"><span class="ni">⚙️</span><span>Settings</span></button>
-  </nav>
-  <span id="saveState"></span>
+  <div id="nextTimer" class="timerpill" title="Tap to see reminder settings"></div>
+  <div class="hdrbtns">
+    <button id="lockBtn" class="hbtn icon hidden" title="Lock the app"><svg class="i"><use href="#i-lock"/></svg></button>
+    <button id="sosBtn" class="hbtn sos" title="Emergency roll call"><svg class="i"><use href="#i-alert"/></svg><span class="lbl">Emergency</span></button>
+  </div>
 </header>
 
 <main>
 <!-- ============ DAY VIEW ============ -->
 <section id="tab-day">
-  <div class="card noprint">
+  <div class="card toolbar noprint">
     <div class="row">
-      <button id="prevDay">◀</button>
-      <input type="date" id="dayPick">
-      <button id="nextDay">▶</button>
+      <div class="datenav">
+        <button id="prevDay" title="Previous day"><svg class="i"><use href="#i-left"/></svg></button>
+        <input type="date" id="dayPick">
+        <button id="nextDay" title="Next day"><svg class="i"><use href="#i-right"/></svg></button>
+      </div>
       <button id="todayBtn">Today</button>
       <span class="spacer"></span>
       <select id="clubFilter" title="Show only one club or sport"></select>
-      <input type="text" id="search" placeholder="Search name…" style="width:200px">
-      <button id="checkInAll" title="Check in every student who isn't marked yet">Check in all</button>
-      <button id="printDay">Print</button>
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="text" id="search" placeholder="Search students…"></div>
+      <span class="vsep"></span>
+      <button id="checkInAll" title="Check in every student who isn't marked yet"><svg class="i"><use href="#i-login"/></svg>Check in all</button>
+      <button id="printDay" title="Print today's sheet"><svg class="i"><use href="#i-print"/></svg>Print</button>
     </div>
   </div>
   <div class="printonly"><h2 id="printTitle"></h2></div>
-  <div class="card noprint">
+  <div class="card stats-card noprint">
     <div class="stats" id="stats"></div>
   </div>
-  <div id="fileWarn" class="warn noprint hidden" style="margin-bottom:14px"></div>
+  <div id="fileWarn" class="warn noprint hidden" style="margin-bottom:16px"></div>
   <div id="groups"></div>
 </section>
 
 <!-- ============ ROSTER ============ -->
 <section id="tab-roster" class="hidden">
   <div class="card">
-    <h2 style="margin-top:0;font-size:16px">Add a student</h2>
-    <div class="row">
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-user-plus"/></svg></div><div><h2>Add a student</h2><p>New students show up on the Today page right away.</p></div></div>
+    <div class="grid-form">
       <label class="f">Name<input type="text" id="nName" placeholder="Last, First"></label>
-      <label class="f">Grade<input type="text" id="nGrade" style="width:70px"></label>
+      <label class="f">Grade<input type="text" id="nGrade" placeholder="e.g. 3"></label>
       <label class="f">Usual checkout<select id="nSlot"></select></label>
       <label class="f">Parent / guardian<input type="text" id="nGuardian"></label>
-      <label class="f">Phone<input type="text" id="nPhone" style="width:140px"></label>
+      <label class="f">Phone<input type="text" id="nPhone"></label>
       <label class="f">Notes<input type="text" id="nNotes" placeholder="e.g. only Grandma can pick up"></label>
-      <button class="primary" id="addStudent" style="align-self:flex-end">Add</button>
+      <button class="primary" id="addStudent"><svg class="i"><use href="#i-plus"/></svg>Add student</button>
     </div>
   </div>
   <div class="card">
-    <div class="row" style="margin-bottom:8px">
-      <h2 style="margin:0;font-size:16px">Roster <small id="rosterCount" class="note"></small></h2>
+    <div class="row" style="margin-bottom:14px">
+      <div class="card-h" style="margin:0"><div class="ci"><svg class="i"><use href="#i-users"/></svg></div><div><h2>Roster <small id="rosterCount" class="note"></small></h2><p>Edit any field and it saves automatically.</p></div></div>
       <span class="spacer"></span>
-      <input type="text" id="rSearch" placeholder="Search…">
-      <button id="importCsvBtn" class="primary">Import Excel or CSV</button>
-      <button id="pasteBtn">📋 Paste a list</button>
-      <button id="templateBtn">Download CSV template</button>
+      <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="text" id="rSearch" placeholder="Search roster…"></div>
+      <button id="importCsvBtn" class="primary"><svg class="i"><use href="#i-upload"/></svg>Import Excel or CSV</button>
+      <button id="pasteBtn"><svg class="i"><use href="#i-clipboard"/></svg>Paste a list</button>
+      <button id="templateBtn"><svg class="i"><use href="#i-download"/></svg>CSV template</button>
       <input type="file" id="csvFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
     </div>
     <table>
@@ -325,21 +512,19 @@
 <!-- ============ CLUBS ============ -->
 <section id="tab-clubs" class="hidden">
   <div class="card">
-    <h2 style="margin-top:0;font-size:16px">Add a club or sport</h2>
-    <div class="row">
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-award"/></svg></div><div><h2>Add a club or sport</h2><p>Set who can join and which days it meets. Members get a tag on the Today page on those days.</p></div></div>
+    <div class="grid-form">
       <label class="f">Name<input type="text" id="cName" placeholder="e.g. Soccer, Art Club"></label>
       <label class="f">Type<select id="cType"><option>Club</option><option>Sport</option></select></label>
       <label class="f">Adult in charge<input type="text" id="cLeader"></label>
       <label class="f">Where<input type="text" id="cWhere" placeholder="Field, Room 12…"></label>
-      <label class="f">Max spots<input type="text" id="cCap" inputmode="numeric" style="width:80px" placeholder="none"></label>
+      <label class="f">Max spots<input type="text" id="cCap" inputmode="numeric" placeholder="No limit"></label>
     </div>
-    <div class="row" style="margin-top:10px">
-      <div><div class="note">Grades</div><div class="row" id="cGrades" style="gap:6px"></div></div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <div><div class="note">Meets on</div><div class="row" id="cDays" style="gap:6px"></div></div>
+    <div class="row end" style="margin-top:16px;gap:20px">
+      <div><div class="seglabel">Grades</div><div class="checkgroup" id="cGrades"></div></div>
+      <div><div class="seglabel">Meets on</div><div class="checkgroup" id="cDays"></div></div>
       <span class="spacer"></span>
-      <button class="primary" id="addClub" style="align-self:flex-end">Add club</button>
+      <button class="primary" id="addClub"><svg class="i"><use href="#i-plus"/></svg>Add club</button>
     </div>
   </div>
   <div id="clubList"></div>
@@ -347,26 +532,26 @@
 
 <!-- ============ REPORTS ============ -->
 <section id="tab-reports" class="hidden">
-  <div class="card noprint">
+  <div class="card toolbar noprint">
     <div class="row">
-      <label class="f">Month<input type="month" id="repMonth"></label>
+      <input type="month" id="repMonth" title="Month">
       <span class="spacer"></span>
-      <button id="repStudentsCsv" style="align-self:flex-end">Export by student</button>
-      <button id="repDailyCsv" style="align-self:flex-end">Export day by day</button>
-      <button id="repPrint" style="align-self:flex-end">Print</button>
+      <button id="repStudentsCsv"><svg class="i"><use href="#i-download"/></svg>Export by student</button>
+      <button id="repDailyCsv"><svg class="i"><use href="#i-download"/></svg>Export day by day</button>
+      <button id="repPrint"><svg class="i"><use href="#i-print"/></svg>Print</button>
     </div>
   </div>
   <div class="printonly"><h2 id="repPrintTitle"></h2></div>
-  <div class="card"><div class="stats" id="repStats"></div></div>
+  <div class="card stats-card"><div class="stats" id="repStats"></div></div>
   <div class="card">
-    <h2 style="margin-top:0">By student</h2>
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-users"/></svg></div><div><h2>By student</h2><p>Attendance, hours and pickups for the month.</p></div></div>
     <table>
       <thead><tr><th>Student</th><th>Grade</th><th>Days here</th><th>Absent</th><th>Total hours</th><th>Avg pickup</th><th>Late pickups</th><th>Dinners</th><th>No checkout</th></tr></thead>
       <tbody id="repStudents"></tbody>
     </table>
   </div>
   <div class="card">
-    <h2 style="margin-top:0">Day by day</h2>
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-calendar"/></svg></div><div><h2>Day by day</h2><p>Daily totals for each program day.</p></div></div>
     <table>
       <thead><tr><th>Date</th><th>Attended</th><th>Absent</th><th>Dinner count</th><th>Late pickups</th></tr></thead>
       <tbody id="repDaily"></tbody>
@@ -374,12 +559,34 @@
   </div>
 </section>
 
-<!-- ============ DATA ============ -->
+<!-- ============ SETTINGS ============ -->
 <section id="tab-data" class="hidden">
+  <h3 class="section-title">Daily operations</h3>
+  <div class="card" id="remCard">
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-bell"/></svg></div><div><h2>Reminders</h2><p>A pop-up and chime at check-in time and each pickup time (weekdays), listing who's still here. The app has to be open for reminders to go off.</p></div></div>
+    <div class="row">
+      <label class="pill-check"><input type="checkbox" id="remOn"> Reminders on</label>
+      <label class="pill-check"><input type="checkbox" id="remSound"> Sound</label>
+    </div>
+    <div class="row" style="margin-top:18px;gap:24px;align-items:flex-start">
+      <div><div class="seglabel"><svg class="i"><use href="#i-today"/></svg>Check-in reminder</div><div class="seg" id="segCheckin"></div></div>
+      <div><div class="seglabel"><svg class="i"><use href="#i-utensils"/></svg>Dinner count time</div><div class="seg" id="segDinner"></div></div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button id="remNotify">Allow phone notifications</button>
+      <button id="remTest">Test a reminder</button>
+    </div>
+    <p class="note" style="margin-bottom:0">Pickup reminders use the times in Checkout groups below.</p>
+  </div>
   <div class="card">
-    <h2 style="margin-top:0;font-size:16px">Where your data is saved</h2>
-    <p class="note">Everything saves automatically inside this browser on this computer. For extra safety, link a data file too — then every change is also written to a file on this laptop that you can back up to a USB drive. (Linking a file needs Chrome or Edge.)</p>
-    <div id="fileStatus" style="margin:10px 0"></div>
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-layers"/></svg></div><div><h2>Checkout groups</h2><p>Students still here after their group's time get flagged red. Bus has no time limit.</p></div></div>
+    <div id="slotEdit"></div>
+  </div>
+
+  <h3 class="section-title">Data &amp; devices</h3>
+  <div class="card">
+    <div class="card-h"><div class="ci green"><svg class="i"><use href="#i-database"/></svg></div><div><h2>Where your data is saved</h2><p>Everything saves automatically inside this browser on this device. For extra safety, link a data file too: every change is also written to a file you can back up to a USB drive. (Needs Chrome or Edge.)</p></div></div>
+    <div id="fileStatus" style="margin:0 0 12px"></div>
     <div class="row">
       <button class="primary" id="linkNew">Create new data file…</button>
       <button id="linkExisting">Open existing data file…</button>
@@ -388,85 +595,69 @@
     </div>
   </div>
   <div class="card">
-    <h2 style="margin-top:0;font-size:16px">Backup &amp; export</h2>
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-download"/></svg></div><div><h2>Backup &amp; export</h2><p>CSV files open in Excel or Google Sheets. Backups are .json files that only this app reads.</p></div></div>
     <div class="row">
-      <button id="exportJson">Download full backup</button>
-      <button id="importJsonBtn">Restore from backup…</button>
+      <button id="exportJson" class="primary"><svg class="i"><use href="#i-download"/></svg>Download full backup</button>
+      <button id="importJsonBtn"><svg class="i"><use href="#i-upload"/></svg>Restore from backup…</button>
       <input type="file" id="jsonFile" accept=".json,application/json" class="hidden">
-      <button id="exportDayCsv">Export selected day (CSV)</button>
+      <button id="exportDayCsv"><svg class="i"><use href="#i-file"/></svg>Export selected day</button>
+    </div>
+    <div class="divider"></div>
+    <div class="row end">
       <label class="f">From<input type="date" id="rangeFrom"></label>
       <label class="f">To<input type="date" id="rangeTo"></label>
-      <button id="exportRangeCsv" style="align-self:flex-end">Export date range (CSV)</button>
+      <button id="exportRangeCsv"><svg class="i"><use href="#i-file"/></svg>Export date range (CSV)</button>
     </div>
-    <p class="note">CSV files open in Excel or Google Sheets. Backups are .json files that only this page reads.</p>
   </div>
   <div class="card" id="syncCard">
-    <h2 style="margin-top:0">📲 Sync between phones</h2>
-    <p class="note">Pass check-ins from one device to another by scanning a code on the screen. No internet needed: the phones just look at each other. When both phones changed the same kid, the newer change wins.</p>
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-phone"/></svg></div><div><h2>Sync between phones</h2><p>Pass check-ins from one device to another by scanning a code on the screen. No internet needed. When both phones changed the same student, the newer change wins.</p></div></div>
     <div class="row">
       <button class="primary" id="syncSendDay">Send today's check-ins</button>
       <button id="syncSendFull">Send everything (set up a new phone)</button>
-      <button class="go" id="syncRecv">📷 Receive</button>
+      <button class="go" id="syncRecv"><svg class="i"><use href="#i-camera"/></svg>Receive</button>
       <button id="syncFileBtn">Open sync file…</button>
       <input type="file" id="syncFile" accept=".json,application/json" class="hidden">
     </div>
   </div>
+
+  <h3 class="section-title">Safety</h3>
   <div class="card" id="pinCard">
-    <h2 style="margin-top:0">🔐 PIN lock</h2>
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-lock"/></svg></div><div><h2>PIN lock</h2><p>Require a PIN to open the app on this device.</p></div></div>
     <div id="pinBody"></div>
   </div>
   <div class="card" id="drillCard">
-    <h2 style="margin-top:0">🚨 Emergency drill log</h2>
+    <div class="card-h"><div class="ci red"><svg class="i"><use href="#i-history"/></svg></div><div><h2>Emergency drill log</h2><p>Every roll call is saved here with its time and result.</p></div></div>
     <div id="drillBody"></div>
   </div>
-  <div class="card" id="remCard">
-    <h2 style="margin-top:0">⏰ Reminders</h2>
-    <p class="note">A pop-up and chime go off at check-in time and at each pickup time (weekdays), listing who's still here. The app has to be open for reminders to go off.</p>
-    <div class="row">
-      <label class="pill-check"><input type="checkbox" id="remOn"> Reminders on</label>
-      <label class="pill-check"><input type="checkbox" id="remSound"> Sound</label>
-    </div>
-    <div style="margin-top:14px"><div class="seglabel">📋 Check-in reminder</div><div class="seg" id="segCheckin"></div></div>
-    <div style="margin-top:12px"><div class="seglabel">🍽️ Dinner count time</div><div class="seg" id="segDinner"></div></div>
-    <div class="row" style="margin-top:14px">
-      <button id="remNotify" style="align-self:flex-end">Allow phone notifications</button>
-      <button id="remTest" style="align-self:flex-end">Test a reminder</button>
-    </div>
-    <p class="note" style="margin-bottom:0">Pickup reminders use the times in Checkout groups below (4:30, 5:00, 5:30, 6:00).</p>
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0;font-size:16px">Checkout groups</h2>
-    <p class="note">Students still here after their group's time get flagged red. Bus has no time limit.</p>
-    <div id="slotEdit"></div>
-  </div>
-  <div class="card">
-    <h2 style="margin-top:0;font-size:16px;color:var(--red)">Danger zone</h2>
-    <button id="wipeAll">Erase all data in this browser</button>
+  <div class="card danger-zone">
+    <div class="card-h"><div class="ci red"><svg class="i"><use href="#i-trash"/></svg></div><div><h2 style="color:var(--red)">Danger zone</h2><p>Permanently erase every student and record in this browser. Download a backup first.</p></div></div>
+    <button id="wipeAll" class="danger-o">Erase all data in this browser</button>
   </div>
 </section>
 </main>
 <footer class="foot">Independent tool · Not affiliated with HUSD · Student data stays on this device · <button class="link" id="openNotes"></button></footer>
+</div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="mbox"><div class="micon" id="mIcon"></div><h2 id="mTitle"></h2><div id="mBody"></div><div class="row mbtns" id="mBtns"></div></div>
 </div>
 <div id="emergency" class="hidden" role="dialog" aria-label="Emergency roll call">
   <div class="em-top">
     <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
-      <div><div class="em-title">🚨 Emergency roll call</div><div id="emCount"></div></div>
+      <div><div class="em-title"><svg class="i"><use href="#i-alert"/></svg>Emergency roll call</div><div id="emCount"></div></div>
       <div class="em-clock" id="emClock">0:00</div>
     </div>
     <div class="em-prog"><div id="emBar"></div></div>
-    <div class="row" style="margin-top:10px">
-      <input type="text" id="emSearch" placeholder="Search name…">
+    <div class="row" style="margin-top:12px">
+      <div class="search" style="flex:1"><svg class="i"><use href="#i-search"/></svg><input type="text" id="emSearch" placeholder="Search name…" style="width:100%"></div>
       <button id="emMin">Minimize</button>
-      <button id="emEnd" class="danger" style="border-color:#fff">End</button>
+      <button id="emEnd" class="danger">End roll call</button>
     </div>
   </div>
   <div id="emList"></div>
 </div>
 <div id="lock" class="hidden">
   <div class="lock-box">
-    <div class="lock-ico">🔒</div>
+    <div class="lock-ico"><svg class="i"><use href="#i-lock"/></svg></div>
     <h2>ELOP Check-In</h2>
     <div id="lockMsg">Enter your PIN</div>
     <div class="dots" id="lockDots"></div>
@@ -555,7 +746,7 @@ function renderFileStatus(){
     st.innerHTML=`<div class="warn">This browser can't link a data file. Data still saves in the browser — use “Download full backup” regularly, or open this page in Chrome or Edge.</div>`;
     $("#linkNew").disabled=$("#linkExisting").disabled=true; warn.classList.add("hidden"); return;
   }
-  if(fileHandle && fileOk){ st.innerHTML=`<div class="ok">✓ Also saving to file: <b>${esc(fileHandle.name)}</b></div>`; warn.classList.add("hidden"); }
+  if(fileHandle && fileOk){ st.innerHTML=`<div class="ok"><svg class="i"><use href="#i-check"/></svg><span>Also saving to file: <b>${esc(fileHandle.name)}</b></span></div>`; warn.classList.add("hidden"); }
   else if(fileHandle){ st.innerHTML=`<div class="warn">Linked to <b>${esc(fileHandle.name)}</b> but needs permission again. Click “Reconnect data file”.</div>`;
     warn.innerHTML=`Data file <b>${esc(fileHandle.name)}</b> isn't connected yet — changes are only saving in the browser. <button class="small go" id="reconnect2">Reconnect</button>`;
     warn.classList.remove("hidden"); $("#reconnect2").onclick=reconnect; }
@@ -647,16 +838,16 @@ function renderDay(){
     if(k==="here")here++; else if(k==="out")out++; else if(k==="absent")abs++; else none++;
     if(per[sl]){ if(k!=="absent") per[sl].total++; if(k==="here") per[sl].here++; } });
   let h=`<button class="chip hero ${filterSlot===null?"on":""}" data-f=""><b>${here}</b><span>Still here (${cf?esc((db.clubs.find(c=>c.id===cf)||{}).name||"club"):"all"})</span></button>
-         <button class="chip dinner" id="dinnerChip"><b>🍽️ ${dinnerList(curDay).length}</b><span>Dinner (5:00+ &amp; Bus)</span></button>
-         <div class="chip" style="cursor:default"><b>${out}</b><span>Checked out</span></div>
-         <div class="chip" style="cursor:default"><b>${none}</b><span>Not checked in</span></div>
-         <div class="chip" style="cursor:default"><b>${abs}</b><span>Absent</span></div>`;
-  db.slots.forEach(s=>{ h+=`<button class="chip ${filterSlot===s.id?"on":""}" data-f="${s.id}"><b>${per[s.id].here}<small style="font-size:13px;color:var(--muted)"> / ${per[s.id].total}</small></b><span>${esc(s.label)} still here</span></button>`; });
+         <button class="chip dinner" id="dinnerChip"><b>${dinnerList(curDay).length}</b><span>Dinner (5:00+ &amp; Bus)</span></button>
+         <div class="chip"><b>${out}</b><span>Checked out</span></div>
+         <div class="chip"><b>${none}</b><span>Not checked in</span></div>
+         <div class="chip"><b>${abs}</b><span>Absent</span></div>`;
+  db.slots.forEach(s=>{ h+=`<button class="chip ${filterSlot===s.id?"on":""}" data-f="${s.id}"><b>${per[s.id].here}<small> / ${per[s.id].total}</small></b><span>${esc(s.label)} still here</span></button>`; });
   $("#stats").innerHTML=h;
-  $("#dinnerChip").onclick=showDinner;
+  $("#dinnerChip").onclick=()=>showDinner();
   $("#stats").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filterSlot=b.dataset.f||null;renderDay();});
 
-  if(!studs.length){ $("#groups").innerHTML=`<div class="card empty">No students yet. Add them on the <b>Roster</b> tab, or import a CSV.</div>`; return; }
+  if(!studs.length){ $("#groups").innerHTML=`<div class="card empty"><b style="color:var(--ink)">No students yet</b><br>Add them on the <b>Roster</b> page, or import an Excel or CSV file.</div>`; return; }
 
   let out_="";
   db.slots.forEach(s=>{
@@ -682,7 +873,7 @@ function renderDay(){
       else if(k==="here") act=`<button class="small primary" data-a="out" data-id="${st.id}">Check out</button>`;
       else act=`<button class="small link" data-a="undo" data-id="${st.id}">Undo</button>`;
       out_+=`<tr class="${k==="out"?"out":""} ${over?"overdue":""}">
-        <td class="c-name"><div class="name">${esc(st.name)}</div><div class="sub">${[st.grade?"Gr "+esc(st.grade):"", ...clubsToday(st,curDay).map(c=>"🏅 "+esc(c.name)), st.notes?esc(st.notes):""].filter(Boolean).join(" · ")}</div></td>
+        <td class="c-name"><div class="name">${esc(st.name)}</div><div class="sub">${[st.grade?"Gr "+esc(st.grade):"", ...clubsToday(st,curDay).map(c=>`<span class="tag">${esc(c.name)}</span>`), st.notes?esc(st.notes):""].filter(Boolean).join(" · ")}</div></td>
         <td class="c-status">${badge}</td>
         <td data-label="Check in"><input type="time" data-a="tin" data-id="${st.id}" value="${r.in||""}" ${k==="absent"?"disabled":""}></td>
         <td data-label="Check out"><input type="time" data-a="tout" data-id="${st.id}" value="${r.out||""}" ${k==="absent"||!r.in?"disabled":""}></td>
@@ -907,12 +1098,12 @@ function weekday(day){ const [y,m,d]=day.split("-").map(Number); return new Date
 function clubsToday(st,day){ const wd=weekday(day); return db.clubs.filter(c=>(st.clubs||[]).includes(c.id) && (!c.days||!c.days.length||c.days.includes(wd))); }
 function clubMembers(c){ return activeStudents().filter(s=>(s.clubs||[]).includes(c.id)); }
 function gradeOk(c,st){ return !c.grades||!c.grades.length||c.grades.includes(normGrade(st.grade)); }
-function checks(id,items,sel){ return items.map(([v,l])=>`<label style="display:flex;gap:4px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:#fff"><input type="checkbox" data-g="${id}" value="${v}" ${sel.includes(v)?"checked":""}>${l}</label>`).join(""); }
+function checks(id,items,sel){ return items.map(([v,l])=>`<label><input type="checkbox" data-g="${id}" value="${v}" ${sel.includes(v)?"checked":""}>${l}</label>`).join(""); }
 function readChecks(id,root=document){ return [...root.querySelectorAll(`input[data-g="${id}"]:checked`)].map(x=>isNaN(+x.value)||id.startsWith("g")?x.value:+x.value); }
 
 function renderClubFilter(){
   const sel=$("#clubFilter"), cur=sel.value;
-  sel.innerHTML=`<option value="">All students</option>`+db.clubs.map(c=>`<option value="${c.id}">${c.type==="Sport"?"⚽":"🎨"} ${esc(c.name)}</option>`).join("");
+  sel.innerHTML=`<option value="">All students</option>`+db.clubs.map(c=>`<option value="${c.id}">${esc(c.name)}${c.type==="Sport"?" (sport)":""}</option>`).join("");
   sel.value=db.clubs.some(c=>c.id===cur)?cur:"";
   sel.classList.toggle("hidden",!db.clubs.length);
 }
@@ -923,7 +1114,7 @@ function renderClubs(){
     $("#cGrades").innerHTML=checks("gNew",GRADES.map(g=>[g,g]),[]);
     $("#cDays").innerHTML=checks("dNew",DAYS,[1,2,3,4,5]);
   }
-  if(!db.clubs.length){ $("#clubList").innerHTML=`<div class="card empty">No clubs or sports yet. Add one above.</div>`; return; }
+  if(!db.clubs.length){ $("#clubList").innerHTML=`<div class="card empty"><b style="color:var(--ink)">No clubs or sports yet</b><br>Add one above to start assigning students.</div>`; return; }
   $("#clubList").innerHTML=db.clubs.map(c=>{
     const mem=clubMembers(c), full=c.cap&&mem.length>=c.cap;
     const eligible=activeStudents().filter(s=>!(s.clubs||[]).includes(c.id)&&gradeOk(c,s));
@@ -931,14 +1122,14 @@ function renderClubs(){
     const dayTxt=(c.days&&c.days.length&&c.days.length<5)?DAYS.filter(d=>c.days.includes(d[0])).map(d=>d[1]).join(", "):"Every day";
     return `<div class="card" data-club="${c.id}">
       <div class="row" style="margin-bottom:6px">
-        <h2 style="margin:0;font-size:16px">${c.type==="Sport"?"⚽":"🎨"} ${esc(c.name)}</h2>
-        <span class="badge ${full?"b-late":"b-here"}">${mem.length}${c.cap?" / "+c.cap:""} students</span>
+        <div class="card-h" style="margin:0"><div class="ci${c.type==="Sport"?" green":""}">${c.type==="Sport"?'<svg class="i"><use href="#i-award"/></svg>':'<svg class="i"><use href="#i-users"/></svg>'}</div><div><h2>${esc(c.name)}</h2><p>${esc(c.type||"Club")}</p></div></div>
+        <span class="badge b-plain ${full?"b-late":"b-none"}">${mem.length}${c.cap?" / "+c.cap:""} students</span>
         <span class="spacer"></span>
         <button class="small" data-ca="edit">Edit</button>
         <button class="small link" data-ca="del">Delete</button>
       </div>
-      <div class="note">${[c.leader&&"Adult: "+esc(c.leader), c.where&&esc(c.where), "Grades: "+(c.grades&&c.grades.length?c.grades.join(", "):"All"), dayTxt].filter(Boolean).join(" · ")}</div>
-      <div class="edit hidden" style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+      <div class="note" style="margin-top:10px">${[c.leader&&"Adult: "+esc(c.leader), c.where&&esc(c.where), "Grades: "+(c.grades&&c.grades.length?c.grades.join(", "):"All"), dayTxt].filter(Boolean).join(" · ")}</div>
+      <div class="edit hidden" style="margin-top:14px;border-top:1px solid var(--line-2);padding-top:14px">
         <div class="row">
           <label class="f">Name<input type="text" data-k="name" value="${esc(c.name)}"></label>
           <label class="f">Type<select data-k="type"><option ${c.type!=="Sport"?"selected":""}>Club</option><option ${c.type==="Sport"?"selected":""}>Sport</option></select></label>
@@ -946,16 +1137,16 @@ function renderClubs(){
           <label class="f">Where<input type="text" data-k="where" value="${esc(c.where||"")}"></label>
           <label class="f">Max spots<input type="text" data-k="cap" value="${c.cap||""}" style="width:80px"></label>
         </div>
-        <div class="note" style="margin-top:8px">Grades</div><div class="row" style="gap:6px">${checks("gE",GRADES.map(g=>[g,g]),c.grades||[])}</div>
-        <div class="note" style="margin-top:8px">Meets on</div><div class="row" style="gap:6px">${checks("dE",DAYS,c.days||[])}</div>
+        <div class="seglabel" style="margin-top:12px">Grades</div><div class="checkgroup">${checks("gE",GRADES.map(g=>[g,g]),c.grades||[])}</div>
+        <div class="seglabel" style="margin-top:12px">Meets on</div><div class="checkgroup">${checks("dE",DAYS,c.days||[])}</div>
         <button class="primary small" data-ca="saveEdit" style="margin-top:10px">Save changes</button>
       </div>
-      <div class="row" style="margin:10px 0 6px">
+      <div class="row" style="margin:14px 0 10px">
         <select data-ca-sel="one" style="min-width:200px"><option value="">+ Add a student…</option>${eligible.map(s=>`<option value="${s.id}">${esc(s.name)}${s.grade?" (Gr "+esc(s.grade)+")":""}</option>`).join("")}</select>
         ${gradesInClub.map(g=>`<button class="small" data-ca="addGrade" data-grade="${g}">+ All of Gr ${g}</button>`).join("")}
         ${eligible.length?"":`<span class="note">${activeStudents().length?"Everyone eligible is already in.":"Add students on the Roster tab first."}</span>`}
       </div>
-      ${mem.length?`<div class="row" style="gap:6px">${mem.map(s=>`<span class="badge b-out" style="font-size:13px;padding:4px 4px 4px 10px">${esc(s.name)}${s.grade?" · "+esc(s.grade):""} <button class="small link" data-ca="rm" data-sid="${s.id}" title="Remove" style="min-height:0;padding:0 6px">✕</button></span>`).join("")}</div>`:`<div class="note">No students assigned yet.</div>`}
+      ${mem.length?`<div class="row" style="gap:6px">${mem.map(s=>`<span class="badge b-out b-plain" style="font-size:13px;padding:2px 2px 2px 10px">${esc(s.name)}${s.grade?" · "+esc(s.grade):""} <button class="small link" data-ca="rm" data-sid="${s.id}" title="Remove" style="min-height:0;padding:0 6px">✕</button></span>`).join("")}</div>`:`<div class="note">No students assigned yet.</div>`}
     </div>`;
   }).join("");
 }
@@ -1007,8 +1198,14 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.5.0";
 const PATCH_NOTES = [
+  {v:"1.5.0", date:"Dec 14, 2026", notes:[
+    "New professional look: sidebar navigation on laptops, a cleaner top bar, and sharper line icons",
+    "Today page: date picker, search and actions in one toolbar, and clearer summary tiles",
+    "Settings are grouped into Daily operations, Data & devices, and Safety",
+    "Status badges, tables, pop-ups and the PIN screen were refined for easier reading",
+    "Phones keep the bottom tab bar, now with a lighter style"]},
   {v:"1.4.0", date:"Dec 11, 2026", notes:[
     "🚨 Emergency roll call: one tap pulls up everyone on site as a checklist, with a timer, call buttons, and a drill log",
     "🔐 PIN lock: set a 4–6 digit PIN to open the app on this device",
@@ -1048,6 +1245,14 @@ const PATCH_NOTES = [
 const GROUP_COLORS=["#0CA678","#1B4FD8","#7048E8","#E8590C","#F59F00","#D6336C"];
 
 /* ---------------- modal ---------------- */
+// Pop-ups pass an emoji as their icon; it's swapped for a matching line icon and color here.
+const MODAL_ICONS={"⚠️":["alert","red"],"🚨":["alert","red"],"✅":["check","green"],"🍽️":["utensils","amber"],"🏫":["info",""],"📋":["clipboard",""],
+  "📝":["sparkles",""],"📲":["phone",""],"📷":["camera",""],"🔐":["lock",""],"⏰":["clock","amber"],"ℹ️":["info",""]};
+function setModalIcon(ic){
+  const el=$("#mIcon"), m=MODAL_ICONS[ic||"ℹ️"];
+  el.className="micon"+(m&&m[1]?" t-"+m[1]:"");
+  if(m) el.innerHTML=`<svg class="i"><use href="#i-${m[0]}"/></svg>`; else el.textContent=ic;
+}
 const modalQueue=[]; let modalOpen=false;
 function showModal(m){ modalQueue.push(m); if(!modalOpen) nextModal(); }
 let curModal=null;
@@ -1058,7 +1263,7 @@ function nextModal(){
   const m=modalQueue.shift(); if(!m){ modalOpen=false; $("#modal").classList.add("hidden"); return; }
   modalOpen=true; curModal=m;
   $(".mbox").classList.toggle("wide",!!m.wide);
-  $("#mIcon").textContent=m.icon||"ℹ️"; $("#mTitle").textContent=m.title; $("#mBody").innerHTML=m.html||"";
+  setModalIcon(m.icon); $("#mTitle").textContent=m.title; $("#mBody").innerHTML=m.html||"";
   $("#mBtns").innerHTML=""; (m.buttons||[{label:"OK",cls:"primary"}]).forEach(b=>{
     const el=document.createElement("button"); el.textContent=b.label; if(b.cls) el.className=b.cls;
     el.onclick=()=>{ if(b.check && b.check()===false) return; closeModal(); b.fn&&b.fn(); }; $("#mBtns").appendChild(el); });
@@ -1092,7 +1297,7 @@ function hmToMin(hm){ const [h,m]=hm.split(":").map(Number); return h*60+m; }
 function checkpoints(){
   const cps=[];
   if(db.reminders.checkin) cps.push({id:"checkin",time:db.reminders.checkin,label:"Check-in time"});
-  cps.push({id:"dinner",time:dinnerTime(),label:"🍽️ Dinner count",dinner:true});
+  cps.push({id:"dinner",time:dinnerTime(),label:"Dinner count",dinner:true});
   db.slots.forEach(s=>{ if(s.time) cps.push({id:"slot-"+s.id,time:s.time,label:`${s.label} pickup`,slot:s.id}); });
   return cps.sort((a,b)=>a.time.localeCompare(b.time)||(a.dinner?1:0)-(b.dinner?1:0));
 }
@@ -1131,10 +1336,10 @@ function tickTimers(){
   $("#clock").textContent=new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+" · "+fmt12(now);
   const cps=checkpoints(), pill=$("#nextTimer");
   const next=isSchoolDay()&&db.reminders.on ? cps.find(c=>c.time>now) : null;
-  if(!db.reminders.on){ pill.textContent="🔕 Reminders off"; pill.classList.remove("soon"); }
-  else if(!next){ pill.textContent= isSchoolDay()?"✅ Done for today":"🌤️ No reminders today"; pill.classList.remove("soon"); }
+  if(!db.reminders.on){ pill.textContent="Reminders off"; pill.classList.remove("soon"); }
+  else if(!next){ pill.textContent= isSchoolDay()?"All reminders done for today":"No reminders today"; pill.classList.remove("soon"); }
   else { const mins=hmToMin(next.time)-hmToMin(now);
-    pill.textContent = `⏰ ${cps.filter(c=>c.time===next.time).map(c=>c.label).join(" + ")} ` + (mins<=60 ? `in ${mins} min` : `at ${fmt12(next.time)}`);
+    pill.textContent = `${cps.filter(c=>c.time===next.time).map(c=>c.label).join(" + ")} ` + (mins<=60 ? `in ${mins} min` : `at ${fmt12(next.time)}`);
     pill.classList.toggle("soon",mins<=10); }
   if(!db.reminders.on||!isSchoolDay()) return;
   let fired={}; try{ fired=JSON.parse(localStorage.getItem("elop-fired"))||{}; }catch(e){}
@@ -1157,7 +1362,7 @@ const manualOpen={};
 function renderSeg(elId,key,presets){
   const cur=db.reminders[key]||"", isPreset=presets.includes(cur), man=manualOpen[key]||(!isPreset&&cur);
   $("#"+elId).innerHTML=presets.map(t=>`<button data-t="${t}" class="${!man&&cur===t?"on":""}">${fmt12(t)}</button>`).join("")
-    +`<button data-t="manual" class="${man?"on":""}">✏️ Manual</button>`
+    +`<button data-t="manual" class="${man?"on":""}">Custom</button>`
     +(man?`<input type="time" value="${cur}" data-man>`:"");
   const el=$("#"+elId);
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{
@@ -1296,8 +1501,8 @@ function renderReport(){
   const drills=(db.drills||[]).filter(d=>d.day.startsWith(ym)).length;
   $("#repPrintTitle").textContent=`ELOP monthly attendance · ${monthName}`;
   $("#repStats").innerHTML=[[R.daily.length,"Program days"],[sum("att"),"Student-days attended"],[R.daily.length?(sum("att")/R.daily.length).toFixed(1):0,"Avg students per day"],
-    ["🍽️ "+sum("din"),"Dinners"],[sum("late"),"Late pickups"],[drills,"Emergency drills"]]
-    .map(([b,t])=>`<div class="chip" style="cursor:default"><b>${b}</b><span>${t}</span></div>`).join("");
+    [sum("din"),"Dinners"],[sum("late"),"Late pickups"],[drills,"Emergency drills"]]
+    .map(([b,t])=>`<div class="chip"><b>${b}</b><span>${t}</span></div>`).join("");
   $("#repStudents").innerHTML=R.rows.length?R.rows.map(p=>`<tr><td class="c-name"><div class="name">${esc(p.st.name)}</div></td>
     <td data-label="Grade">${esc(p.st.grade||"")}</td><td data-label="Days here">${p.att}</td><td data-label="Absent">${p.abs}</td>
     <td data-label="Total hours">${fmtHours(p.mins)}</td><td data-label="Avg pickup">${avgPickup(p)||"—"}</td>
@@ -1348,16 +1553,16 @@ function emRender(){
   $("#emBar").style.width=(list.length?okN/list.length*100:100)+"%";
   const vis=list.filter(s=>!q||nameKey(s.name).includes(q));
   const row=s=>{
-    const ok=e.ok[s.id], sl=slotById(slotFor(s,e.day)), clubs=clubsToday(s,e.day).map(c=>"🏅 "+esc(c.name));
+    const ok=e.ok[s.id], sl=slotById(slotFor(s,e.day)), clubs=clubsToday(s,e.day).map(c=>`<span class="tag">${esc(c.name)}</span>`);
     const tel=String(s.phone||"").replace(/[^\d+]/g,"");
     return `<div class="em-row ${ok?"ok":""}" data-em="${s.id}"><div class="em-check">${ok?"✓":""}</div>
       <div style="flex:1;min-width:0"><div class="name">${esc(s.name)}</div>
-      <div class="sub">${[s.grade?"Gr "+esc(s.grade):"",esc(sl.label),...clubs,s.notes?"⚠️ "+esc(s.notes):"",ok?"✓ "+fmt12(ok):""].filter(Boolean).join(" · ")}</div></div>
-      ${tel?`<a class="em-call" href="tel:${tel}" title="Call ${esc(s.guardian||"parent")}">📞</a>`:""}</div>`;
+      <div class="sub">${[s.grade?"Gr "+esc(s.grade):"",esc(sl.label),...clubs,s.notes?`<b style="color:var(--amber)">${esc(s.notes)}</b>`:"",ok?"✓ "+fmt12(ok):""].filter(Boolean).join(" · ")}</div></div>
+      ${tel?`<a class="em-call" href="tel:${tel}" title="Call ${esc(s.guardian||"parent")}"><svg class="i"><use href="#i-call"/></svg></a>`:""}</div>`;
   };
   const missing=vis.filter(s=>!e.ok[s.id]), found=vis.filter(s=>e.ok[s.id]);
-  $("#emList").innerHTML=(missing.length?`<h3 class="em-h">❗ Not yet accounted for (${missing.length})</h3>${missing.map(row).join("")}`
-      :`<div class="em-done">✅ ${list.length?(q?"Everyone matching is":"Everyone is")+" accounted for":"No students were checked in when the roll call started"}</div>`)
+  $("#emList").innerHTML=(missing.length?`<h3 class="em-h" style="color:var(--red)">Not yet accounted for (${missing.length})</h3>${missing.map(row).join("")}`
+      :`<div class="em-done">${list.length?(q?"Everyone matching is":"Everyone is")+" accounted for":"No students were checked in when the roll call started"}</div>`)
     +(found.length?`<h3 class="em-h">Accounted for (${found.length})</h3>${found.map(row).join("")}`:"");
   emTick();
 }
@@ -1387,7 +1592,7 @@ function renderDrills(){
     const mins=Math.max(1,Math.round((x.end-x.start)/60000)), t=new Date(x.start);
     return `<div class="drill ${x.missing.length?"bad":""}"><b>${esc(niceDate(x.day))}</b> · ${t.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})} · ${mins} min · ${x.accounted}/${x.total} accounted for
       ${x.missing.length?`<div>Not checked off: ${x.missing.map(esc).join(", ")}</div>`:""}</div>`;
-  }).join(""):`<p class="note">No roll calls yet. Tap 🚨 at the top to start one (it's fine to practice).</p>`;
+  }).join(""):`<p class="note">No roll calls yet. Tap <b>Emergency</b> at the top to start one (it's fine to practice).</p>`;
 }
 
 /* ---------- PIN lock ----------
@@ -1465,10 +1670,10 @@ function renderPinCard(){
   if(!pinSupported){ body.innerHTML=`<p class="warn">PIN lock needs the app opened from its secure https link (or installed from it).</p>`; return; }
   if(!c){ body.innerHTML=`<p class="note">Ask for a PIN to open the app on this device. Good for shared phones and laptops.</p><button class="primary" id="pinSet">Set a PIN</button>`;
     $("#pinSet").onclick=()=>pinForm("Set a PIN",false,(o,n)=>savePin(n)); return; }
-  body.innerHTML=`<p class="ok" style="margin-top:0">✓ PIN is on for this device</p>
+  body.innerHTML=`<p class="ok" style="margin-top:0"><svg class="i"><use href="#i-check"/></svg><span>PIN is on for this device</span></p>
     <div class="seglabel">Lock again after the app is in the background for</div>
     <div class="seg" id="pinMins">${[[0,"Right away"],[1,"1 min"],[5,"5 min"],[15,"15 min"]].map(([m,l])=>`<button data-m="${m}" class="${c.mins===m?"on":""}">${l}</button>`).join("")}</div>
-    <div class="row" style="margin-top:12px"><button id="pinLockNow">🔒 Lock now</button><button id="pinChange">Change PIN</button><button id="pinOff" class="link">Turn off PIN</button></div>
+    <div class="row" style="margin-top:12px"><button id="pinLockNow"><svg class="i"><use href="#i-lock"/></svg>Lock now</button><button id="pinChange">Change PIN</button><button id="pinOff" class="link">Turn off PIN</button></div>
     <p class="note">The PIN stops people from opening the app. For full protection, also keep a passcode on the phone itself.</p>`;
   $("#pinMins").onclick=e=>{ const b=e.target.closest("[data-m]"); if(!b) return; setLockCfg({...lockCfg(),mins:+b.dataset.m}); toast("Saved"); };
   $("#pinLockNow").onclick=showLock;
@@ -1657,6 +1862,7 @@ $("#syncFile").onchange=async e=>{
 /* ---------------- tabs ---------------- */
 function goTab(tab){
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.tab===tab));
+  $("#pageTitle").textContent={day:"Today",roster:"Roster",clubs:"Clubs & sports",reports:"Reports",data:"Settings"}[tab];
   ["day","roster","clubs","reports","data"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==tab));
   renderAll(); window.scrollTo(0,0);
 }

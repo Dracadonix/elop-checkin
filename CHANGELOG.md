@@ -1,5 +1,12 @@
 # Patch notes
 
+## v1.5.0 (Dec 14, 2026)
+- New professional look: sidebar navigation on laptops, a cleaner top bar, and sharper line icons
+- Today page: date picker, search and actions in one toolbar, and clearer summary tiles
+- Settings are grouped into Daily operations, Data & devices, and Safety
+- Status badges, tables, pop-ups and the PIN screen were refined for easier reading
+- Phones keep the bottom tab bar, now with a lighter style
+
 ## v1.4.0 (Dec 11, 2026)
 - 🚨 Emergency roll call: one tap pulls up everyone on site as a checklist, with a timer, call buttons, and a drill log
 - 🔐 PIN lock for opening the app on a device
