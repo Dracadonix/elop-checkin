@@ -284,7 +284,7 @@
   .drill{border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--blue);padding:9px 14px;margin:8px 0;background:#fff;border-radius:8px;font-size:13.5px;color:var(--ink-2)}
   .drill.bad{box-shadow:inset 3px 0 0 var(--red-s);background:#FFFBFB}
   .danger-zone{border-color:#F4C9CB}
-  #slotEdit .row{margin-bottom:8px!important} #slotEdit .row+.row label.f{font-size:0;gap:0}
+  #slotEdit .row+.row label.f,#slotEdit .row+.row .seglabel{font-size:0;gap:0;margin:0!important} #slotEdit label.f input{font-size:14px}
 
   /* ---------- tablet ---------- */
   @media (max-width:1080px){
@@ -579,7 +579,7 @@
     <p class="note" style="margin-bottom:0">Pickup reminders use the times in Checkout groups below.</p>
   </div>
   <div class="card">
-    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-layers"/></svg></div><div><h2>Checkout groups</h2><p>Students still here after their group's time get flagged red. Bus has no time limit.</p></div></div>
+    <div class="card-h"><div class="ci"><svg class="i"><use href="#i-layers"/></svg></div><div><h2>Checkout groups</h2><p>Students still here after their group's time get flagged red. Tap a time, or Custom to type any time.</p></div></div>
     <div id="slotEdit"></div>
   </div>
 
@@ -686,12 +686,15 @@ let filterSlot = null;
 let fileHandle = null;
 let fileOk = false;
 
-function blank(){ return {version:1, reminders:{on:true,sound:true,checkin:"15:30",dinner:"16:30"}, slots:structuredClone(DEFAULT_SLOTS), students:[], days:{}, clubs:[]}; }
+function blank(){ return {version:1, reminders:{on:true,sound:true,checkin:"15:11",dinner:"16:30",v311:true}, slots:structuredClone(DEFAULT_SLOTS), students:[], days:{}, clubs:[]}; }
 function load(){
   try{ const d = JSON.parse(localStorage.getItem(LS_KEY)); if(d && d.students) return fixup(d); }catch(e){}
   return blank();
 }
-function fixup(d){ d.reminders=Object.assign({on:true,sound:true,checkin:"15:30",dinner:"16:30"},d.reminders||{});  if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.drills=d.drills||[]; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
+function fixup(d){ d.reminders=Object.assign({on:true,sound:true,checkin:"15:11",dinner:"16:30"},d.reminders||{});
+  // v1.5.1: check-in moved to 3:11 PM. Devices still on the old 3:30 default move over once; any other choice is kept.
+  if(!d.reminders.v311){ if(d.reminders.checkin==="15:30") d.reminders.checkin="15:11"; d.reminders.v311=true; }
+  if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.drills=d.drills||[]; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
 
 /* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
@@ -1047,11 +1050,26 @@ $("#csvFile").onchange=async e=>{
 };
 
 /* ---------------- DATA TAB ---------------- */
+const PICKUP_PRESETS=["16:30","17:00","17:30","18:00"];
+const slotManual={};
 function renderSlotEdit(){
-  $("#slotEdit").innerHTML = db.slots.map((s,i)=>`<div class="row" style="margin-bottom:6px">
+  $("#slotEdit").innerHTML = db.slots.map((s,i)=>{
+    const bus=s.id==="bus", man=slotManual[i]||(s.time&&!PICKUP_PRESETS.includes(s.time));
+    return `<div class="row" style="margin-bottom:10px;align-items:flex-end">
     <label class="f">Name<input type="text" data-si="${i}" data-k="label" value="${esc(s.label)}" style="width:130px"></label>
-    <label class="f">Must be picked up by<input type="time" data-si="${i}" data-k="time" value="${s.time}"></label></div>`).join("");
+    <div><div class="seglabel" style="margin-bottom:6px">Must be picked up by</div><div class="seg">
+      ${bus?`<button data-st="${i}" data-t="" class="${!s.time&&!man?"on":""}">No limit</button>`:""}
+      ${PICKUP_PRESETS.map(t=>`<button data-st="${i}" data-t="${t}" class="${!man&&s.time===t?"on":""}">${fmt12(t)}</button>`).join("")}
+      <button data-st="${i}" data-t="manual" class="${man?"on":""}">Custom</button>
+      ${man?`<input type="time" data-si="${i}" data-k="time" value="${s.time}">`:""}
+    </div></div></div>`; }).join("");
 }
+$("#slotEdit").addEventListener("click",e=>{
+  const b=e.target.closest("[data-st]"); if(!b) return; const i=+b.dataset.st;
+  if(b.dataset.t==="manual"){ slotManual[i]=true; renderSlotEdit(); $(`#slotEdit input[data-si="${i}"][data-k="time"]`)?.focus(); return; }
+  slotManual[i]=false; db.slots[i].time=b.dataset.t; save(); renderSlotEdit(); tickTimers();
+  toast(db.slots[i].label+": "+(b.dataset.t?"pick up by "+fmt12(b.dataset.t):"no time limit"));
+});
 $("#slotEdit").addEventListener("change",e=>{ const i=e.target.dataset.si; if(i==null) return; db.slots[i][e.target.dataset.k]=e.target.value.trim(); save(); tickTimers(); toast("Saved"); });
 
 function recordsCsv(days){
@@ -1198,8 +1216,11 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.5.0";
+const APP_VERSION = "1.5.1";
 const PATCH_NOTES = [
+  {v:"1.5.1", date:"Dec 14, 2026", notes:[
+    "Check-in reminder now defaults to 3:11 PM (devices still on the old 3:30 default switch over automatically)",
+    "Checkout groups have quick picks for 4:30, 5:00, 5:30 and 6:00, plus Custom for any other time"]},
   {v:"1.5.0", date:"Dec 14, 2026", notes:[
     "New professional look: sidebar navigation on laptops, a cleaner top bar, and sharper line icons",
     "Today page: date picker, search and actions in one toolbar, and clearer summary tiles",
@@ -1350,7 +1371,7 @@ function tickTimers(){
 }
 $("#nextTimer").onclick=()=>{ goTab("data"); $("#remCard").scrollIntoView({behavior:"smooth"}); };
 function renderReminders(){
-  $("#remOn").checked=db.reminders.on; $("#remSound").checked=db.reminders.sound; renderSeg("segCheckin","checkin",["15:00","15:15","15:30","15:45"]); renderSeg("segDinner","dinner",["16:00","16:30","17:00","17:30"]);
+  $("#remOn").checked=db.reminders.on; $("#remSound").checked=db.reminders.sound; renderSeg("segCheckin","checkin",["15:00","15:11","15:15","15:30"]); renderSeg("segDinner","dinner",["16:00","16:30","17:00","17:30"]);
   const nb=$("#remNotify");
   if(!("Notification" in window)){ nb.classList.add("hidden"); }
   else if(Notification.permission==="granted"){ nb.textContent="✓ Notifications allowed"; nb.disabled=true; }
