@@ -138,7 +138,7 @@
   .divider{height:1px;background:var(--line-2);margin:16px -20px}
   .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
   .stats-card{background:none;border:none;box-shadow:none;padding:0}
-  @media (min-width:1081px){ #stats{grid-template-columns:repeat(5,1fr)} #repStats{grid-template-columns:repeat(6,1fr)} }
+  @media (min-width:1081px){ #stats{grid-template-columns:repeat(5,1fr)} #repStats{grid-template-columns:repeat(7,1fr)} }
   .chip{display:flex;flex-direction:column-reverse;align-items:flex-start;justify-content:flex-end;gap:6px;border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;background:#fff;cursor:pointer;text-align:left;min-width:0;font-weight:400;box-shadow:var(--shadow);white-space:normal;min-height:0;position:relative}
   .chip:hover{border-color:#C8D3E6;background:#fff}
   .chip b{display:block;font-size:26px;line-height:1.1;font-weight:650;color:var(--ink);letter-spacing:-.02em}
@@ -284,6 +284,25 @@
   .drill{border:1px solid var(--line);box-shadow:inset 3px 0 0 var(--blue);padding:9px 14px;margin:8px 0;background:#fff;border-radius:8px;font-size:13.5px;color:var(--ink-2)}
   .drill.bad{box-shadow:inset 3px 0 0 var(--red-s);background:#FFFBFB}
   .danger-zone{border-color:#F4C9CB}
+  /* dinner counter */
+  .dcount{display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:inset 3px 0 0 var(--amber-s),var(--shadow)}
+  .dcount .ci{width:44px;height:44px;border-radius:12px;background:var(--amberbg);color:var(--amber);display:grid;place-items:center;flex:none}
+  .dcount .ci svg.i{width:22px;height:22px}
+  .dcount .dc-n{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em;color:var(--ink);min-width:2ch;text-align:center}
+  .dcount .dc-txt{flex:1;min-width:120px}
+  .dc-stat{text-align:center;padding:6px 16px;border-left:1px solid var(--line-2)}
+  .dc-stat small{display:block;font-size:12px;color:var(--muted);font-weight:550;margin-top:4px;white-space:nowrap}
+  .dc-diff.over .dc-n,.dc-diff.over small{color:var(--red)}
+  .dc-diff.under .dc-n,.dc-diff.under small{color:var(--amber)}
+  .dc-diff.even .dc-n,.dc-diff.even small{color:var(--green)}
+  .dcount .dc-txt b{display:block;font-size:15px;font-weight:650}
+  .dcount .dc-txt span{font-size:13px;color:var(--muted)}
+  .dcount .dc-btns{display:flex;gap:8px;align-items:center}
+  button.dc-add{background:var(--amber-s);border-color:var(--amber-s);color:#3D2600;font-size:16px;font-weight:700;min-height:48px;padding:8px 22px;box-shadow:0 1px 2px rgba(154,91,0,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+  button.dc-add:hover{background:#E09600;border-color:#E09600}
+  button.dc-add svg.i{color:currentColor;width:18px;height:18px}
+  button.dc-sub{width:48px;min-height:48px;padding:0;font-size:20px}
+  @keyframes bump{40%{transform:scale(1.18)}} .dc-n.bump{animation:bump .25s}
   #slotEdit .row+.row label.f,#slotEdit .row+.row .seglabel{font-size:0;gap:0;margin:0!important} #slotEdit label.f input{font-size:14px}
 
   /* ---------- tablet ---------- */
@@ -360,6 +379,10 @@
     .em-title{font-size:16px}
     .em-clock{font-size:24px}
     .seg{display:flex}
+    .dcount{gap:12px}
+    .dcount .dc-btns{flex:1 1 100%} .dcount .dc-btns .dc-add{flex:1}
+    .dcount .dc-txt{flex:1 1 100%} .dcount>.ci{display:none}
+    .dc-stat{flex:1;padding:4px 6px} .dc-txt+.dc-stat{border-left:none} .dcount .dc-n{font-size:28px}
   }
   @media print{
     header,nav,.sidebar,.noprint,#toast,.modal,footer,#emergency,#lock{display:none!important}
@@ -471,6 +494,17 @@
     </div>
   </div>
   <div class="printonly"><h2 id="printTitle"></h2></div>
+  <div class="card dcount noprint" id="dinnerCounter">
+    <div class="ci"><svg class="i"><use href="#i-utensils"/></svg></div>
+    <div class="dc-txt"><b>Dinner</b><span id="dcSub"></span></div>
+    <div class="dc-stat"><div class="dc-n" id="dcExp">0</div><small>Dinner count</small></div>
+    <div class="dc-stat"><div class="dc-n" id="dcN">0</div><small>Served</small></div>
+    <div class="dc-stat dc-diff" id="dcDiffBox"><div class="dc-n" id="dcDiff">0</div><small id="dcDiffLbl">On target</small></div>
+    <div class="dc-btns">
+      <button class="dc-sub" id="dcSub1" title="Take one away">−</button>
+      <button class="dc-add" id="dcAdd"><svg class="i"><use href="#i-plus"/></svg>Add dinner</button>
+    </div>
+  </div>
   <div class="card stats-card noprint">
     <div class="stats" id="stats"></div>
   </div>
@@ -553,7 +587,7 @@
   <div class="card">
     <div class="card-h"><div class="ci"><svg class="i"><use href="#i-calendar"/></svg></div><div><h2>Day by day</h2><p>Daily totals for each program day.</p></div></div>
     <table>
-      <thead><tr><th>Date</th><th>Attended</th><th>Absent</th><th>Dinner count</th><th>Late pickups</th></tr></thead>
+      <thead><tr><th>Date</th><th>Attended</th><th>Absent</th><th>Dinner count</th><th>Dinners served</th><th>Late pickups</th></tr></thead>
       <tbody id="repDaily"></tbody>
     </table>
   </div>
@@ -694,7 +728,7 @@ function load(){
 function fixup(d){ d.reminders=Object.assign({on:true,sound:true,checkin:"15:11",dinner:"16:30"},d.reminders||{});
   // v1.5.1: check-in moved to 3:11 PM. Devices still on the old 3:30 default move over once; any other choice is kept.
   if(!d.reminders.v311){ if(d.reminders.checkin==="15:30") d.reminders.checkin="15:11"; d.reminders.v311=true; }
-  if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.drills=d.drills||[]; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
+  if(!d.slots||!d.slots.length) d.slots=structuredClone(DEFAULT_SLOTS); d.days=d.days||{}; d.clubs=d.clubs||[]; d.drills=d.drills||[]; d.served=d.served||{}; d.students.forEach(s=>s.clubs=s.clubs||[]); return d; }
 
 /* ---------------- helpers ---------------- */
 const $ = s => document.querySelector(s);
@@ -827,9 +861,25 @@ function showDinner(test){
       <div class="namechips">${list.map(s=>`<span style="background:var(--gray);color:var(--ink)">${esc(s.name)}</span>`).join("")}</div>`:""}`,
     buttons:[{label:"OK",cls:"primary"}]});
 }
+/* ---- dinners served: a tap counter per day, kept in db.served = { "2026-12-14": {n:12, t:<time changed>} } ---- */
+function servedOn(day){ return (db.served&&db.served[day]&&db.served[day].n)||0; }
+function setServed(day,n){ db.served=db.served||{}; db.served[day]={n:Math.max(0,n),t:Date.now()}; save(); }
+function renderDinnerCounter(){
+  const n=servedOn(curDay), exp=dinnerList(curDay).length, isToday=curDay===todayStr();
+  $("#dcN").textContent=n; $("#dcExp").textContent=exp;
+  const diff=n-exp, box=$("#dcDiffBox");
+  $("#dcDiff").textContent=diff>0?"+"+diff:diff<0?"−"+(-diff):"0";
+  $("#dcDiffLbl").textContent=diff>0?"Over":diff<0?"Under":"On target";
+  box.className="dc-stat dc-diff "+(diff>0?"over":diff<0?"under":"even");
+  $("#dcSub").textContent=(isToday?"Today":niceDate(curDay))+" · tap Add dinner for each one served";
+  $("#dcSub1").disabled=!n;
+}
+$("#dcAdd").onclick=()=>{ setServed(curDay,servedOn(curDay)+1); renderDinnerCounter(); const el=$("#dcN"); el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); if(navigator.vibrate) navigator.vibrate(20); };
+$("#dcSub1").onclick=()=>{ if(!servedOn(curDay)) return; setServed(curDay,servedOn(curDay)-1); renderDinnerCounter(); toast("Took one away"); };
 function renderDay(){
   $("#dayPick").value=curDay;
-  $("#printTitle").textContent="ELOP Check-In / Check-Out — "+niceDate(curDay)+" — Dinner count: "+dinnerList(curDay).length;
+  renderDinnerCounter();
+  $("#printTitle").textContent="ELOP Check-In / Check-Out — "+niceDate(curDay)+" — Dinner count: "+dinnerList(curDay).length+" — Dinners served: "+servedOn(curDay);
   const q=$("#search").value.trim().toLowerCase();
   renderClubFilter();
   const cf=$("#clubFilter").value;
@@ -1216,8 +1266,12 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.5.1";
+const APP_VERSION = "1.6.0";
 const PATCH_NOTES = [
+  {v:"1.6.0", date:"Dec 14, 2026", notes:[
+    "Dinner counter on the Today page: tap Add dinner each time one is handed out, or − to take one away",
+    "It sits next to the dinner count and shows how many over or under you were",
+    "Dinners served is in the monthly report, the day-by-day export, the print sheet, backups and phone sync"]},
   {v:"1.5.1", date:"Dec 14, 2026", notes:[
     "Check-in reminder now defaults to 3:11 PM (devices still on the old 3:30 default switch over automatically)",
     "Checkout groups have quick picks for 4:30, 5:00, 5:30 and 6:00, plus Custom for any other time"]},
@@ -1495,7 +1549,7 @@ function monthDays(ym){ const [y,m]=ym.split("-").map(Number); const n=new Date(
 function buildReport(ym){
   const byId=studentMap(), per=new Map(), daily=[];
   for(const day of monthDays(ym)){
-    const recs=db.days[day]; if(!recs) continue;
+    const recs=db.days[day]||{}; if(!db.days[day]&&!servedOn(day)) continue;
     let att=0,abs=0,din=0,late=0;
     for(const [sid,r] of Object.entries(recs)){
       const st=byId.get(sid); if(!st||!r) continue;
@@ -1508,7 +1562,7 @@ function buildReport(ym){
       if(isLate(st,r,day)){ p.late++; late++; }
       if(staysForDinner(st,day)){ p.dinner++; din++; }
     }
-    if(att||abs) daily.push({day,att,abs,din,late});
+    if(att||abs||servedOn(day)) daily.push({day,att,abs,din,late,srv:servedOn(day)});
   }
   const rows=[...per.values()].filter(p=>p.att||p.abs).sort((a,b)=>a.st.name.localeCompare(b.st.name));
   return {daily,rows};
@@ -1522,7 +1576,7 @@ function renderReport(){
   const drills=(db.drills||[]).filter(d=>d.day.startsWith(ym)).length;
   $("#repPrintTitle").textContent=`ELOP monthly attendance · ${monthName}`;
   $("#repStats").innerHTML=[[R.daily.length,"Program days"],[sum("att"),"Student-days attended"],[R.daily.length?(sum("att")/R.daily.length).toFixed(1):0,"Avg students per day"],
-    [sum("din"),"Dinners"],[sum("late"),"Late pickups"],[drills,"Emergency drills"]]
+    [sum("din"),"Dinner count"],[sum("srv"),"Dinners served"],[sum("late"),"Late pickups"],[drills,"Emergency drills"]]
     .map(([b,t])=>`<div class="chip"><b>${b}</b><span>${t}</span></div>`).join("");
   $("#repStudents").innerHTML=R.rows.length?R.rows.map(p=>`<tr><td class="c-name"><div class="name">${esc(p.st.name)}</div></td>
     <td data-label="Grade">${esc(p.st.grade||"")}</td><td data-label="Days here">${p.att}</td><td data-label="Absent">${p.abs}</td>
@@ -1530,7 +1584,7 @@ function renderReport(){
     <td data-label="Late pickups">${p.late}</td><td data-label="Dinners">${p.dinner}</td><td data-label="No checkout">${p.noOut||""}</td></tr>`).join("")
     :`<tr><td colspan="9" class="empty">No check-ins recorded in ${esc(monthName)}.</td></tr>`;
   $("#repDaily").innerHTML=R.daily.length?R.daily.map(d=>`<tr><td class="c-name"><div class="name">${esc(niceDate(d.day))}</div></td>
-    <td data-label="Attended">${d.att}</td><td data-label="Absent">${d.abs}</td><td data-label="Dinner">${d.din}</td><td data-label="Late">${d.late}</td></tr>`).join("")
+    <td data-label="Attended">${d.att}</td><td data-label="Absent">${d.abs}</td><td data-label="Dinner count">${d.din}</td><td data-label="Served">${d.srv}${d.srv?` <span class="note">(${d.srv-d.din>0?"+":""}${d.srv-d.din})</span>`:""}</td><td data-label="Late">${d.late}</td></tr>`).join("")
     :`<tr><td colspan="5" class="empty">Nothing yet.</td></tr>`;
 }
 $("#repMonth").onchange=renderReport;
@@ -1543,8 +1597,8 @@ $("#repStudentsCsv").onclick=()=>{
 };
 $("#repDailyCsv").onclick=()=>{
   const ym=$("#repMonth").value, R=buildReport(ym);
-  const lines=[["Date","Attended","Absent","Dinner count","Late pickups"].join(",")];
-  R.daily.forEach(d=>lines.push([d.day,d.att,d.abs,d.din,d.late].join(",")));
+  const lines=[["Date","Attended","Absent","Dinner count","Dinners served","Over / under","Late pickups"].join(",")];
+  R.daily.forEach(d=>lines.push([d.day,d.att,d.abs,d.din,d.srv,d.srv-d.din,d.late].join(",")));
   download(`elop-daily-totals-${ym}.csv`,lines.join("\n"),"text/csv");
 };
 
@@ -1750,7 +1804,7 @@ function drawQR(canvas,text){
 function syncPayload(kind){
   const t=todayStr(), byId=studentMap();
   const recs=Object.entries(db.days[t]||{}).map(([id,r])=>{ const s=byId.get(id); return s?[s.name,s.grade||"",s.slot||"",r]:null; }).filter(Boolean);
-  const p={v:1,kind,day:t,at:Date.now(),recs};
+  const p={v:1,kind,day:t,at:Date.now(),recs,served:db.served&&db.served[t]||null};
   if(kind==="full"){
     const clubName=new Map(db.clubs.map(c=>[c.id,c.name]));
     p.students=db.students.map(s=>({name:s.name,grade:s.grade||"",slot:s.slot||"",guardian:s.guardian||"",phone:s.phone||"",notes:s.notes||"",active:s.active!==false,u:s.u||0,clubs:(s.clubs||[]).map(id=>clubName.get(id)).filter(Boolean)}));
@@ -1801,6 +1855,9 @@ function mergeSync(p){
     const inc=cleanRec(r), cur=day[st.id];
     if(!cur || inc.t>(cur.t||0)){ day[st.id]=inc; res.recs++; }
   }
+  // dinners served: the most recently changed count wins, like check-ins
+  const sv=p.served; db.served=db.served||{};
+  if(sv && Number.isInteger(sv.n) && sv.n>=0 && Number.isFinite(sv.t) && sv.t>((db.served[p.day]||{}).t||0)) db.served[p.day]={n:Math.min(sv.n,9999),t:sv.t};
   save(); renderAll(); return res;
 }
 let sendTimer=null;
