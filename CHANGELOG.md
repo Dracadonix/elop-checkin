@@ -1,5 +1,9 @@
 # Patch notes
 
+## v1.5.1 (Dec 14, 2026)
+- Check-in reminder now defaults to 3:11 PM (devices still on the old 3:30 default switch over automatically)
+- Checkout groups have quick picks for 4:30, 5:00, 5:30 and 6:00, plus Custom for any other time
+
 ## v1.5.0 (Dec 14, 2026)
 - New professional look: sidebar navigation on laptops, a cleaner top bar, and sharper line icons
 - Today page: date picker, search and actions in one toolbar, and clearer summary tiles

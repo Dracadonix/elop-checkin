@@ -26,7 +26,7 @@ db = {
   days:     { "2026-12-11": { studentId: {in:"15:05", out:"17:20", by:"Mom", t:...} } },
   clubs:    [ {id, name, type, grades, days, ...} ],
   slots:    [ {id:"u430", label:"Under 4:30", time:"16:30"}, ... ],   // pickup groups
-  reminders:{ on, sound, checkin:"15:30", dinner:"16:30" },
+  reminders:{ on, sound, checkin:"15:11", dinner:"16:30" },
   drills:   [ ...emergency roll call history... ],
   emergency: null or the roll call happening right now
 }
