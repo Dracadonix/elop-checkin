@@ -1,5 +1,10 @@
 # Patch notes
 
+## v1.6.1 (Dec 15, 2026)
+- Dinner counter is now one button: tap it (or the Dinner tile) to open a big pop-up with a huge +1 button that's easy to tap
+- The pop-up shows the dinner count, dinners served and how many over or under, plus Take one away and See who's eating
+- Works with a presenter clicker: with the pop-up open, each click adds one dinner (the back button takes one away)
+
 ## v1.6.0 (Dec 14, 2026)
 - Dinner counter on the Today page: tap Add dinner each time one is handed out, or − to take one away
 - It sits next to the dinner count and shows how many over or under you were
