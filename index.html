@@ -222,6 +222,7 @@
   .micon svg.i{width:24px;height:24px}
   .micon.t-red{background:var(--redbg);color:var(--red)} .micon.t-green{background:var(--greenbg);color:var(--green)} .micon.t-amber{background:var(--amberbg);color:var(--amber)}
   .mbox h2{margin:0 0 8px;font-size:18px;font-weight:650}
+  .mclose{position:sticky;top:0;float:right;margin:-12px -10px 0 -26px;z-index:1;font-size:15px;color:var(--muted);width:36px;min-height:36px;border-radius:10px}
   .mbox p{margin:6px 0;color:var(--muted)}
   .mbox ul{text-align:left;margin:10px 0;padding-left:20px;color:var(--ink-2)}
   .mbox li{margin:5px 0}
@@ -715,7 +716,7 @@
   </div>
 </div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
-  <div class="mbox"><div class="micon" id="mIcon"></div><h2 id="mTitle"></h2><div id="mBody"></div><div class="row mbtns" id="mBtns"></div></div>
+  <div class="mbox"><button class="mclose icon" id="mClose" title="Close" aria-label="Close">✕</button><div class="micon" id="mIcon"></div><h2 id="mTitle"></h2><div id="mBody"></div><div class="row mbtns" id="mBtns"></div></div>
 </div>
 <div id="emergency" class="hidden" role="dialog" aria-label="Emergency roll call">
   <div class="em-top">
@@ -1328,8 +1329,10 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.6.1";
+const APP_VERSION = "1.6.2";
 const PATCH_NOTES = [
+  {v:"1.6.2", date:"Dec 15, 2026", notes:[
+    "Patch notes and every other pop-up now have an ✕ in the top corner to close them (Esc works too on a laptop)"]},
   {v:"1.6.1", date:"Dec 15, 2026", notes:[
     "Dinner counter is now one button: tap it (or the Dinner tile) to open a big pop-up with a huge +1 button that's easy to tap",
     "The pop-up shows the dinner count, dinners served and how many over or under, plus Take one away and See who's eating",
@@ -1412,6 +1415,9 @@ function nextModal(){
   if(m.onShow) m.onShow(); else $("#mBtns button:last-child")?.focus();
 }
 
+// The X in the corner (or Esc) closes any pop-up, like pressing its Cancel / Close.
+$("#mClose").onclick=closeModal;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("#modal").classList.contains("hidden")){ e.preventDefault(); closeModal(); } });
 function showPatchNotes(only){
   const list = only ? PATCH_NOTES.filter(p=>p.v===only) : PATCH_NOTES;
   showModal({icon:"📝", title: only ? `What's new in v${only}` : "Patch notes",

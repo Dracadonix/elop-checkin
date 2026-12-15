@@ -1,5 +1,8 @@
 # Patch notes
 
+## v1.6.2 (Dec 15, 2026)
+- Patch notes and every other pop-up now have an ✕ in the top corner to close them (Esc works too on a laptop)
+
 ## v1.6.1 (Dec 15, 2026)
 - Dinner counter is now one button: tap it (or the Dinner tile) to open a big pop-up with a huge +1 button that's easy to tap
 - The pop-up shows the dinner count, dinners served and how many over or under, plus Take one away and See who's eating
