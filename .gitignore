@@ -4,3 +4,8 @@
 !manifest.webmanifest
 *.xlsx
 *.xls
+# Never commit photos of class lists
+*.jpg
+*.jpeg
+*.heic
+*.webp

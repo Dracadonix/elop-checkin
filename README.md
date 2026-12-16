@@ -12,6 +12,7 @@ A free after-school (ELOP) check-in and pickup log that works on laptops and pho
 - 📊 **Monthly reports**: attendance, hours, late pickups and dinners per student, plus daily totals
 - 📲 **Phone-to-phone sync** by QR code, with no internet
 - 📋 **Paste a list** from Sheets, Excel, Docs or a PDF
+- 📷 **Import from photo**: snap a printed class list and the names are read on the device (no upload, works offline), then you check them before importing
 
 New to code? See **[CODE-GUIDE.md](CODE-GUIDE.md)**.
 

@@ -12,6 +12,7 @@ You don't need to understand everything at once. Start with "The big idea," then
 | `sw.js` | The "service worker". It saves a copy of the app so it opens without internet |
 | `manifest.webmanifest` | The app's name and icon, so phones can install it |
 | `vendor/qrcode.js` | A free library that **draws** QR codes (MIT license) |
+| `vendor/ocr/` | Tesseract, a free text reader (Apache license) for **Import from photo**. Runs on the device; see its README |
 | `vendor/jsQR.js` | A free library that **reads** QR codes from the camera (Apache license) |
 | `icons/` | The app icon |
 | `CHANGELOG.md` | Patch notes |
