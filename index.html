@@ -557,6 +557,8 @@
       <span class="spacer"></span>
       <div class="search"><svg class="i"><use href="#i-search"/></svg><input type="text" id="rSearch" placeholder="Search roster…"></div>
       <button id="importCsvBtn" class="primary"><svg class="i"><use href="#i-upload"/></svg>Import Excel or CSV</button>
+      <button id="photoBtn"><svg class="i"><use href="#i-camera"/></svg>Import from photo</button>
+      <input type="file" id="photoFile" accept="image/*" multiple class="hidden">
       <button id="pasteBtn"><svg class="i"><use href="#i-clipboard"/></svg>Paste a list</button>
       <button id="templateBtn"><svg class="i"><use href="#i-download"/></svg>CSV template</button>
       <input type="file" id="csvFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden">
@@ -1333,8 +1335,12 @@ $("#clubList").addEventListener("change",e=>{
 
 
 /* ---------------- version & patch notes ---------------- */
-const APP_VERSION = "1.6.2";
+const APP_VERSION = "1.7.0";
 const PATCH_NOTES = [
+  {v:"1.7.0", date:"Dec 16, 2026", notes:[
+    "📷 Import from photo (Roster): take or pick a photo of a printed class list and the app reads the names",
+    "The photo is read on this device and never uploaded. It works with no internet once the app has been opened online",
+    "You check and fix the names before anything is added. You can pick several photos for a multi-page list"]},
   {v:"1.6.2", date:"Dec 15, 2026", notes:[
     "Patch notes and every other pop-up now have an ✕ in the top corner to close them (Esc works too on a laptop)",
     "Dinner counter: until 5:30 PM it shows how many you still need to serve instead of \"Under\""]},
@@ -1597,11 +1603,14 @@ function parsePasted(text){
   if(lines[0].includes(",") && isHeaderRow(parseCSV(lines[0])[0]||[])) return parseCSV(lines.join("\n")); // CSV text with a header
   return lines.map(l=>[l.trim()]);                                                // one name per line
 }
-$("#pasteBtn").onclick=()=>{
+$("#pasteBtn").onclick=()=>openPaste();
+// The paste box is also the review step for "Import from photo": the photo's text is pre-filled so staff can fix it first.
+function openPaste(prefill,fromPhoto){
   let recs=[];
-  showModal({wide:true,icon:"📋",title:"Paste a list",
-    html:`<p>Copy rows from Google Sheets, Excel, a Google Doc table, or a PDF, then paste below. One student per line. If you copy the header row too (Name, Grade, Checkout…), columns are matched automatically.</p>
-      <textarea id="pasteBox" rows="8" placeholder="Lopez, Maria&#10;Kim, Jacob&#10;Ng, Ava"></textarea>
+  showModal({wide:true,icon:fromPhoto?"📷":"📋",title:fromPhoto?"Check the names from your photo":"Paste a list",
+    html:(fromPhoto?`<p>This is what the app read from the photo. <b>Check every name and fix any mistakes</b> before importing. Delete lines that aren't students (titles, page numbers, signatures). One student per line.</p>`
+      :`<p>Copy rows from Google Sheets, Excel, a Google Doc table, or a PDF, then paste below. One student per line. If you copy the header row too (Name, Grade, Checkout…), columns are matched automatically.</p>`)+`
+      <textarea id="pasteBox" rows="${fromPhoto?12:8}" placeholder="Lopez, Maria&#10;Kim, Jacob&#10;Ng, Ava">${esc(prefill||"")}</textarea>
       <div id="pastePrev" class="note" style="margin-top:8px"></div>`,
     onShow:()=>{
       const box=$("#pasteBox"), prev=$("#pastePrev");
@@ -1614,11 +1623,78 @@ $("#pasteBtn").onclick=()=>{
           ${recs.slice(0,100).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.grade)}</td><td>${r.slotRaw?esc(slotById(r.slot).label):"—"}</td><td>${esc(r.guardian)}</td></tr>`).join("")}
           </tbody></table>${recs.length>100?`<div class="note">…and ${recs.length-100} more</div>`:""}</div>`;
       };
+      if(prefill) box.oninput();
       box.focus();
     },
     buttons:[{label:"Cancel"},{label:"Import",cls:"primary",
       check:()=>{ if(!recs.length){ toast("Paste a list first"); return false; } },
       fn:()=>{ const r=importRecs(recs); toast(`${r.added} added, ${r.updated} updated`); }}]});
+};
+
+/* ---------- Import from photo (OCR) ----------
+   Reads the text in a photo of a class list right here on the device with Tesseract (vendor/ocr/).
+   Nothing is uploaded: the reader, its engine and its English data are all files in this app,
+   and every path below is local so the library never reaches for its CDN. */
+const OCR_DIR="vendor/ocr/";
+let ocrLib=null;
+function loadOcrLib(){
+  return ocrLib||(ocrLib=new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=OCR_DIR+"tesseract.min.js";
+    sc.onload=()=>res(window.Tesseract); sc.onerror=()=>{ ocrLib=null; rej(new Error("The photo reader didn't load. Open the app once while online so it can save it for offline use.")); }; document.head.appendChild(sc); }));
+}
+function wasmSimd(){ try{ return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])); }catch(e){ return false; } }
+// Shrink big phone photos (the reader is slow on 12-megapixel images and doesn't need them) and fix rotation.
+async function photoToCanvas(file){
+  const bmp=await createImageBitmap(file,{imageOrientation:"from-image"});
+  const k=Math.min(1,2400/Math.max(bmp.width,bmp.height)), c=document.createElement("canvas");
+  c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+  const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(bmp,0,0,c.width,c.height); bmp.close&&bmp.close();
+  return c;
+}
+// Turn the reader's text into one line per student: drop numbering, bullets and checkbox marks, and lines with no name in them.
+function cleanOcrText(txt){
+  return String(txt||"").split(/\r?\n/).map(l=>l
+      .replace(/[|_]{2,}/g," ")
+      .replace(/^\s*(?:\d{1,3}\s*[.):\]-]|[•·▪◦*■●○□☐✓✔–—-]+)\s*/,"")
+      .replace(/\s{2,}/g," ").trim())
+    .filter(l=>(l.match(/[A-Za-zÀ-ÿ]/g)||[]).length>=2)
+    .join("\n");
+}
+$("#photoBtn").onclick=()=>$("#photoFile").click();
+$("#photoFile").onchange=async e=>{
+  const files=[...e.target.files]; e.target.value=""; if(!files.length) return;
+  let cancelled=false, worker=null, done=false;
+  showModal({icon:"📷",title:"Reading your photo…",
+    html:`<p id="ocrMsg">Getting the reader ready…</p><div class="em-prog" style="margin:14px 0 4px"><div id="ocrBar"></div></div>
+      <p class="note">This happens on this device. The photo is never uploaded.</p>`,
+    buttons:[{label:"Cancel",fn:()=>{ if(done) return; cancelled=true; worker&&worker.terminate(); toast("Stopped reading the photo"); }}]});
+  const msg=t=>{ const el=$("#ocrMsg"); if(el) el.textContent=t; }, bar=f=>{ const el=$("#ocrBar"); if(el) el.style.width=Math.round(f*100)+"%"; };
+  try{
+    const T=await loadOcrLib(); if(cancelled) return;
+    let page=0;
+    worker=await T.createWorker("eng",1,{
+      workerPath:OCR_DIR+"worker.min.js", workerBlobURL:false,
+      corePath:OCR_DIR+(wasmSimd()?"tesseract-core-simd-lstm.wasm.js":"tesseract-core-lstm.wasm.js"),
+      langPath:OCR_DIR.replace(/\/$/,""), gzip:true, cacheMethod:"none",
+      logger:m=>{ if(m.status==="recognizing text") bar((page+m.progress)/files.length); }});
+    if(cancelled) return worker.terminate();
+    const parts=[];
+    for(; page<files.length; page++){
+      msg(files.length>1?`Reading photo ${page+1} of ${files.length}…`:"Reading the names…");
+      const {data}=await worker.recognize(await photoToCanvas(files[page]));
+      if(cancelled) return;
+      parts.push(cleanOcrText(data.text));
+    }
+    await worker.terminate(); done=true; bar(1);
+    const text=parts.filter(Boolean).join("\n");
+    if(curModal&&curModal.title==="Reading your photo…") closeModal();
+    if(!text) return showModal({icon:"⚠️",title:"No names found",html:`<p>The app couldn't read any names in that photo. Try again with the list flat, in good light, filling the frame, and not blurry.</p>`});
+    openPaste(text,true);
+  }catch(err){
+    done=true; try{ worker&&worker.terminate(); }catch(_){}
+    if(cancelled) return;
+    if(curModal&&curModal.title==="Reading your photo…") closeModal();
+    showModal({icon:"⚠️",title:"Couldn't read the photo",html:`<p>${esc(err&&err.message||String(err))}</p>`});
+  }
 };
 
 /* ---------- Monthly report ---------- */
