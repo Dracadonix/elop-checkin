@@ -1,10 +1,5 @@
 # Patch notes
 
-## v1.7.0 (Dec 16, 2026)
-- 📷 Import from photo (Roster): take or pick a photo of a printed class list and the app reads the names
-- The photo is read on this device and never uploaded. It works with no internet once the app has been opened online
-- You check and fix the names before anything is added. You can pick several photos for a multi-page list
-
 ## v1.6.2 (Dec 15, 2026)
 - Patch notes and every other pop-up now have an ✕ in the top corner to close them (Esc works too on a laptop)
 - Dinner counter: until 5:30 PM it shows how many you still need to serve instead of "Under"
